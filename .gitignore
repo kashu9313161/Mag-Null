@@ -1,0 +1,7 @@
+﻿
+my env/
+__pycahche__/
+*.pyc
+data/
+*.npy
+.ipynb_checkpoints/
