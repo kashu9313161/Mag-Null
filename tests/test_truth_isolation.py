@@ -29,7 +29,7 @@ def imports_of(path: Path) -> set[str]:
     return names
 
 
-PIPELINE_FILES = sorted(p for pkg in ("dsp", "tracking") for p in (ROOT / pkg).glob("*.py"))
+PIPELINE_FILES = sorted(p for pkg in ("dsp", "tracking", "ml") for p in (ROOT / pkg).glob("*.py"))
 
 
 @pytest.mark.parametrize("path", PIPELINE_FILES, ids=lambda p: f"{p.parent.name}/{p.name}")
@@ -41,6 +41,7 @@ def test_pipeline_code_never_imports_the_simulator(path):
 def test_the_check_covers_detection_features_and_tracking():
     names = {p.name for p in PIPELINE_FILES}
     assert {"detect.py", "features.py", "blocks.py", "contacts.py", "profile.py"} <= names
+    assert any(p.parent.name == "ml" for p in PIPELINE_FILES)        # P8: ml/ is covered too
 
 
 def test_only_eval_and_sources_touch_ground_truth_accessors():
