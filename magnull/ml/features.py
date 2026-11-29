@@ -9,9 +9,14 @@ Three groups:
     SNR, instantaneous-extent ratio) plus two shape statistics of its
     spectrogram patch (spectral flatness and kurtosis of the mean spectrum).
   * context: hop statistics from NEIGHBOURING DETECTIONS of similar shape
-    within +/- `window_s` (median start-to-start gap, its relative jitter, duty
-    cycle, number of distinct channels, frequency span). Too few neighbours ->
-    NaN (gradient-boosted trees handle missing values natively).
+    (median start-to-start gap, its relative jitter, duty cycle, number of
+    distinct channels, frequency span). Two windows: +/- 0.1 s first; if that
+    holds fewer than 3 similar detections, +/- 1.0 s, so slow emitters (hop
+    intervals of hundreds of ms) also get statistics. `context_window_s` records
+    which window was used (0.1, 1.0, or NaN). Only when BOTH windows hold fewer
+    than 3 similar detections are the context features NaN (gradient-boosted
+    trees handle missing values natively). The long window needs the caller to
+    pass detections spanning about +/- 1 s, i.e. across block boundaries.
   * patch: a fixed-size spectrogram patch around the CFAR box, in dB above the
     per-bin noise floor, for the CNN.
 
@@ -28,13 +33,14 @@ from magnull.dsp.features import count_channels
 PATCH_SHAPE = (32, 64)          # (time rows, frequency bins) after resampling
 PATCH_PAD = 0.5                 # box padded by this fraction of its size on each side
 PATCH_CLIP_DB = (-10.0, 40.0)   # dB above noise, clipped so one strong burst cannot dominate
-CONTEXT_WINDOW_S = 0.1          # neighbours within +/- this of the burst start
+CONTEXT_WINDOWS_S = (0.1, 1.0)  # tried in order: neighbours within +/- this of the burst start
 SHAPE_TOL = 0.3                 # "similar shape": bandwidth and duration within 30 %
 MIN_NEIGHBOURS = 3              # fewer similar neighbours than this -> context is NaN
 
 HANDCRAFTED = ("log_bandwidth", "log_duration", "snr_db", "extent_ratio",
                "spectral_flatness", "spectral_kurtosis")
-CONTEXT = ("log_hop_interval", "hop_jitter", "duty_cycle", "n_channels", "log_freq_span")
+CONTEXT = ("log_hop_interval", "hop_jitter", "duty_cycle", "n_channels", "log_freq_span",
+           "context_window_s")
 FEATURE_NAMES = HANDCRAFTED + CONTEXT
 
 
@@ -114,17 +120,28 @@ def similar(a: Burst, b: Burst, tol: float = SHAPE_TOL) -> bool:
             and abs(np.log(max(b.duration_s, 1e-7) / max(a.duration_s, 1e-7))) <= np.log1p(tol))
 
 
-def context(burst: Burst, detections: list[Burst], window_s: float = CONTEXT_WINDOW_S,
+def context(burst: Burst, detections: list[Burst],
+            windows_s: tuple[float, ...] = CONTEXT_WINDOWS_S,
             min_neighbours: int = MIN_NEIGHBOURS) -> dict[str, float]:
-    """Hop statistics from detected bursts of similar shape near this one in time.
+    """Hop statistics from detected bursts of similar shape near this one in time,
+    using the first window in `windows_s` that holds enough of them.
 
-    Uses only detections (the burst itself included). Returns NaN for every
-    context feature when fewer than `min_neighbours` similar bursts are found.
+    Uses only detections (the burst itself included). All context features are
+    NaN when no window holds `min_neighbours` similar bursts.
     """
+    for w in windows_s:
+        out = _context_at(burst, detections, w, min_neighbours)
+        if not np.isnan(out["log_hop_interval"]):
+            return {**out, "context_window_s": float(w)}
+    return dict.fromkeys(CONTEXT, float("nan"))
+
+
+def _context_at(burst: Burst, detections: list[Burst], window_s: float,
+                min_neighbours: int) -> dict[str, float]:
     near = [b for b in detections if abs(b.start_s - burst.start_s) <= window_s and similar(burst, b)]
     if burst not in near:
         near.append(burst)
-    nan = dict.fromkeys(CONTEXT, float("nan"))
+    nan = dict.fromkeys(CONTEXT[:-1], float("nan"))
     if len(near) < min_neighbours:
         return nan
     near.sort(key=lambda b: b.start_s)

@@ -68,6 +68,14 @@ def test_context_measures_hop_interval_duty_and_channels_from_detections():
     assert c["hop_jitter"] == pytest.approx(0.0, abs=1e-9)
     assert c["duty_cycle"] == pytest.approx(0.8, rel=0.05)      # 4 ms on per 5 ms
     assert c["n_channels"] == 3
+    assert c["context_window_s"] == 0.1
+
+
+def test_slow_emitter_gets_context_from_the_long_window():
+    dets = [burst(k * 0.3, f=[-2e6, 3e6][k % 2], dur=10e-3) for k in range(6)]   # 300 ms hops
+    c = context(dets[2], dets)
+    assert c["context_window_s"] == 1.0
+    assert np.exp(c["log_hop_interval"]) == pytest.approx(0.3, rel=1e-6)
 
 
 def test_context_ignores_dissimilar_bursts_and_reports_nan_when_alone():
@@ -89,5 +97,6 @@ def test_end_to_end_features_from_a_detected_hopper_are_finite():
         x, patch = feature_vector(b, block, res.bursts)
         assert x.shape == (len(FEATURE_NAMES),) and patch.shape == PATCH_SHAPE
         assert np.all(np.isfinite(x[:6]))                       # handcrafted always defined
+    assert len(FEATURE_NAMES) == 12
     x, _ = feature_vector(res.bursts[4], block, res.bursts)
     assert np.exp(x[FEATURE_NAMES.index("log_hop_interval")]) == pytest.approx(5e-3, rel=0.05)
