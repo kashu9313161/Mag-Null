@@ -7,7 +7,11 @@ name = "magnull"
 version = "0.1.0"
 requires-python = ">=3.11"
 dependencies = ["numpy", "scipy", "matplotlib", "fastapi", "uvicorn[standard]", "httpx",
-                "pyrtlsdr[lib]"]   # RTL-SDR (receive only); [lib] bundles librtlsdr DLLs
+                "pyrtlsdr[lib]",   # RTL-SDR (receive only); [lib] bundles librtlsdr DLLs
+                "scikit-learn"]    # P8 gradient-boosted trees baseline
+
+[project.optional-dependencies]
+cnn = ["torch"]                    # P8 CNN on spectrogram patches: pip install .[cnn]
 
 [tool.setuptools.packages.find]
 include = ["magnull*"]
