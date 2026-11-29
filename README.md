@@ -224,3 +224,10 @@ rows); the simulator and RTL-SDR keep exactly their previous settings.
 ```powershell
 pytest -v
 ```
+
+## Credits
+
+The original v1 prototype (branch `legacy-v1`, and the first commits in this
+history, March 2026) was written by Harsh Prabhakar and started as a fork of
+their repository. Everything from the v2 rebuild onward (November 2026) is new
+work by Keshav.

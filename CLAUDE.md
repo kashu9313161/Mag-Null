@@ -35,7 +35,7 @@ must be able to explain every module in an interview. Clarity beats cleverness.
 ## Environment
 - Windows 11, PowerShell, Python 3.13, venv at `.venv`, package installed with `pip install -e .`
 - Tests: `pytest -v`. Scripts: `python -m scripts.<name>` from the repo root.
-- Branch `v2` is the rebuild. `legacy-v1` holds the old code — never modify it.
+- Branch `main` is the rebuild (it was `v2` until the move to this repo). `legacy-v1` holds the old code — never modify it.
 - Commits: short, imperative, prefixed with the phase, e.g. `P3: add CFAR detector`.
 - Never commit `.venv`, `data/`, model weights, or large files. Datasets live in `data/` (gitignored).
 
