@@ -35,6 +35,19 @@ def label_burst(b: TrackedBurst, truth: dict[str, list], slack_hz: float = 0.0) 
     return best
 
 
+def overlapping_labels(b: TrackedBurst, truth: dict[str, list], slack_hz: float = 0.0) -> set[str]:
+    """Every truth label with a true burst that overlaps `b` in time and whose band
+    holds `b`'s centre (same rule as label_burst, but all of them, not the best)."""
+    out = set()
+    for label, bursts in truth.items():
+        for t in bursts:
+            if (min(b.end_s, t.end_s) > max(b.start_s, t.start_s)
+                    and abs(b.freq_hz - t.freq_hz) <= t.bandwidth_hz / 2 + slack_hz):
+                out.add(label)
+                break
+    return out
+
+
 class Evaluator:
     """Accumulates burst labels per contact as the stream runs."""
 

@@ -129,6 +129,7 @@ class FHSSConfig:
     snr_db: float = 20.0                # in-band SNR
     start_offset_s: float = 0.0
     active_s: tuple[float, float] | None = None   # (on, off) in stream time; None = always
+    drift_hz_per_s: float = 0.0         # carrier drift (oscillator warm-up): f += drift * t
     label: str = "fhss"
 
 
@@ -171,6 +172,7 @@ class OFDMConfig:
     n_fft: int = 1024                   # sets the subcarrier spacing: sample_rate / n_fft
     start_offset_s: float = 1e-3
     active_s: tuple[float, float] | None = None
+    drift_hz_per_s: float = 0.0         # carrier drift: centre += drift * t
     label: str = "ofdm"
 
 
@@ -247,7 +249,7 @@ def _fhss(cfg: FHSSConfig, sample_rate: float, n_total: int, noise_psd: float,
         if not _active(cfg.active_s, start_s):
             continue
         hop_rng = np.random.default_rng((*pattern, k))
-        f = float(hop_rng.choice(cfg.channels_hz))
+        f = float(hop_rng.choice(cfg.channels_hz)) + cfg.drift_hz_per_s * start_s
         base = gfsk(n_on, sample_rate, cfg.symbol_rate, cfg.deviation_hz, cfg.bt, hop_rng)
         if _place(sig, base, start_s, t0, sample_rate, amplitude, f):
             bursts.append(TruthBurst(start_s, start_s + dwell_s, f, obw))
@@ -309,8 +311,9 @@ def _ofdm(cfg: OFDMConfig, sample_rate: float, n_total: int, noise_psd: float,
         base, obw = ofdm(n_on, sample_rate, cfg.bandwidth_hz, cfg.n_fft,
                          np.random.default_rng((*pattern, k)))
         amplitude = np.sqrt(10 ** (cfg.snr_db / 10) * noise_psd * obw)
-        if _place(sig, base, start_s, t0, sample_rate, amplitude, cfg.centre_hz):
-            bursts.append(TruthBurst(start_s, start_s + cfg.burst_s, cfg.centre_hz, obw))
+        fc = cfg.centre_hz + cfg.drift_hz_per_s * start_s
+        if _place(sig, base, start_s, t0, sample_rate, amplitude, fc):
+            bursts.append(TruthBurst(start_s, start_s + cfg.burst_s, fc, obw))
     params = dict(hop_interval_s=cfg.interval_s, dwell_s=cfg.burst_s,
                   occupied_bandwidth_hz=obw, snr_db=cfg.snr_db, illustrative=True)
     return sig, EmitterTruth(cfg.label, "ofdm", bursts, params)

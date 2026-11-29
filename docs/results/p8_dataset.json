@@ -1,0 +1,99 @@
+{
+  "dataset_hash": "fc4c07ef58007978264109b0759f9b5b9a2c16be276179e35614320af8c6dfd1",
+  "dataset_version": "p8-sim-1",
+  "rows": 17514,
+  "sessions": 96,
+  "sessions_by_split": {
+    "cv": 76,
+    "test": 20
+  },
+  "sessions_by_scene_type": {
+    "single": 56,
+    "multi": 40
+  },
+  "sessions_built_around_family": {
+    "ofdm_video": 24,
+    "fhss_slow": 24,
+    "fhss_fast": 24,
+    "oven": 24
+  },
+  "matched_share": 0.8303,
+  "clutter": 100,
+  "ambiguous": 2873,
+  "classes": {
+    "ambiguous": {
+      "bursts": 2873,
+      "sessions": 40,
+      "nan_context_fraction": 0.048,
+      "context_window_share": {
+        "0.1 s": 0.7355,
+        "1.0 s": 0.2165,
+        "none": 0.048
+      }
+    },
+    "clutter": {
+      "bursts": 100,
+      "sessions": 9,
+      "nan_context_fraction": 0.06,
+      "context_window_share": {
+        "0.1 s": 0.83,
+        "1.0 s": 0.11,
+        "none": 0.06
+      }
+    },
+    "fhss_fast": {
+      "bursts": 4401,
+      "sessions": 42,
+      "nan_context_fraction": 0.0143,
+      "context_window_share": {
+        "0.1 s": 0.9455,
+        "1.0 s": 0.0402,
+        "none": 0.0143
+      }
+    },
+    "fhss_slow": {
+      "bursts": 3897,
+      "sessions": 37,
+      "nan_context_fraction": 0.0136,
+      "context_window_share": {
+        "0.1 s": 0.913,
+        "1.0 s": 0.0734,
+        "none": 0.0136
+      }
+    },
+    "ofdm_video": {
+      "bursts": 3529,
+      "sessions": 33,
+      "nan_context_fraction": 0.0167,
+      "context_window_share": {
+        "0.1 s": 0.9005,
+        "1.0 s": 0.0827,
+        "none": 0.0167
+      }
+    },
+    "oven": {
+      "bursts": 2714,
+      "sessions": 39,
+      "nan_context_fraction": 0.0298,
+      "context_window_share": {
+        "0.1 s": 0.8147,
+        "1.0 s": 0.1555,
+        "none": 0.0298
+      }
+    }
+  },
+  "command": "python -m magnull.eval.datasets",
+  "git_commit": "192f05d91c392e5efa94aa1e1989b66dc2643f43",
+  "table": "data\\ml\\sim_v1.npz",
+  "config": {
+    "name": "sim_v1",
+    "single_per_family": 14,
+    "multi_per_family": 10,
+    "test_fraction": 0.2,
+    "duration_s": 1.5,
+    "base_seed": 1000,
+    "test_seed_base": 900000,
+    "max_bursts_per_label": 120
+  },
+  "label": "sim-trained"
+}
