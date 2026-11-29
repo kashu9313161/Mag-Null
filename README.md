@@ -225,9 +225,7 @@ rows); the simulator and RTL-SDR keep exactly their previous settings.
 pytest -v
 ```
 
-## Credits
+## History
 
-The original v1 prototype (branch `legacy-v1`, and the first commits in this
-history, March 2026) was written by Harsh Prabhakar and started as a fork of
-their repository. Everything from the v2 rebuild onward (November 2026) is new
-work by Keshav.
+MAG_NULL is a ground-up rebuild started in November 2026. An earlier v1
+prototype lives in a separate repository and is not part of this codebase.
