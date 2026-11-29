@@ -45,11 +45,36 @@ def tiny(tmp_path_factory):
 
 
 def test_grouped_evaluation_runs_and_reports_everything(tiny):
-    res = evaluate(tiny, n_folds=3)
+    res = evaluate(tiny, n_folds=3, score_test=True)
     assert res["label"] == "sim-trained" and res["dataset_hash"]
+    assert "clutter" not in res["classes"]                       # families only
+    assert len(res["variants_cv"]) == 8 and res["chosen"] in res["variants_cv"]
     for split in ("cv", "test"):
         g = res[split]["gbt"]
         assert set(g["calibration"]) == {"ece_before", "ece_after", "brier_before", "brier_after"}
-        assert g["accuracy_vs_true_snr_db"] and g["accuracy_by_scene_type"]
+        assert g["bootstrap"]["resampled_unit"] == "session"
+        assert all("n" in b for b in g["accuracy_vs_true_snr_db"])
         assert "rule_baseline" in res[split]["coarse_task"]
-    assert res["sessions"]["cv"] > 0 and res["sessions"]["test"] > 0
+        assert "after_1" in res[split]["contact_level"]
+    assert set(res["mix"]) == {"cv", "test"}
+
+
+def test_cv_only_run_does_not_touch_the_test_set(tiny):
+    res = evaluate(tiny, n_folds=3)
+    assert "test" not in res
+
+
+def test_scoring_test_requires_a_reason(tiny, tmp_path):
+    from magnull.eval.train_classifier import main
+    with pytest.raises(SystemExit):
+        main(["--table", str(tiny), "--out", str(tmp_path / "r.json"), "--score-test"])
+
+
+def test_contact_level_accumulates_evidence():
+    from magnull.eval.train_classifier import contact_level
+    classes = ["a", "b"]
+    # one contact of class a: first burst says b weakly, the next four say a
+    probs = np.array([[0.4, 0.6]] + [[0.8, 0.2]] * 4)
+    r = contact_level(probs, np.array(["a"] * 5), np.array(["s/C1"] * 5), np.arange(5.0), classes)
+    assert r["after_1"]["accuracy"] == 0.0 and r["after_5"]["accuracy"] == 1.0
+    assert r["after_20"]["contacts"] == 0

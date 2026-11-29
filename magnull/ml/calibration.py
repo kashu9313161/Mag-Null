@@ -99,3 +99,53 @@ class IsotonicCalibrator:
         out = np.column_stack([np.interp(probs[:, k], kx, ky) for k, (kx, ky) in enumerate(self.maps)])
         out = np.maximum(out, 1e-6)                    # a class never seen at a score keeps a sliver
         return out / out.sum(axis=1, keepdims=True)
+
+
+# ---------------------------------------------------------------- sigmoid (Platt, one-vs-rest)
+
+class SigmoidCalibrator:
+    """Platt scaling per class on the logit of the model's probability:
+    p_k' = sigmoid(a_k * logit(p_k) + b_k), fitted by log-loss, rows renormalised."""
+
+    def fit(self, probs: np.ndarray, y: np.ndarray) -> "SigmoidCalibrator":
+        from scipy.optimize import minimize
+        z = np.log(np.clip(probs, 1e-6, 1 - 1e-6) / np.clip(1 - probs, 1e-6, 1))
+        self.ab = []
+        for k in range(probs.shape[1]):
+            t = (y == k).astype(float)
+
+            def loss(ab, zk=z[:, k], t=t):
+                q = 1 / (1 + np.exp(-(ab[0] * zk + ab[1])))
+                q = np.clip(q, 1e-9, 1 - 1e-9)
+                return -np.mean(t * np.log(q) + (1 - t) * np.log(1 - q))
+            self.ab.append(minimize(loss, x0=[1.0, 0.0], method="L-BFGS-B").x)
+        return self
+
+    def transform(self, probs: np.ndarray) -> np.ndarray:
+        z = np.log(np.clip(probs, 1e-6, 1 - 1e-6) / np.clip(1 - probs, 1e-6, 1))
+        out = np.column_stack([1 / (1 + np.exp(-(a * z[:, k] + b))) for k, (a, b) in enumerate(self.ab)])
+        return out / out.sum(axis=1, keepdims=True)
+
+
+class TemperatureCalibrator:
+    """Temperature scaling applied to log-probabilities (for models that output
+    probabilities): softmax(log p / T), T fitted by validation NLL."""
+
+    def fit(self, probs: np.ndarray, y: np.ndarray) -> "TemperatureCalibrator":
+        self.t = fit_temperature(np.log(np.clip(probs, 1e-9, 1.0)), y)
+        return self
+
+    def transform(self, probs: np.ndarray) -> np.ndarray:
+        return apply_temperature(np.log(np.clip(probs, 1e-9, 1.0)), self.t)
+
+
+class IdentityCalibrator:
+    def fit(self, probs, y):
+        return self
+
+    def transform(self, probs):
+        return probs
+
+
+CALIBRATORS = {"none": IdentityCalibrator, "temperature": TemperatureCalibrator,
+               "sigmoid": SigmoidCalibrator, "isotonic": IsotonicCalibrator}

@@ -10,8 +10,15 @@ features (magnull.ml.features) plus a label from simulator truth:
     plus one detection bin of slack);
   * "clutter"   when it overlaps no true burst (a false detection; kept, so a
                 classifier learns to reject them and false alarms can be counted);
-  * "ambiguous" when it overlaps true bursts of 2+ DIFFERENT families (kept in
-                the table, excluded from training / metrics by default).
+  * dominant overlap: if ONE true burst covers >= 70 % of the detection's
+                time-frequency box, the detection takes that burst's family even
+                if other families also touch it;
+  * "ambiguous" otherwise when it overlaps true bursts of 2+ DIFFERENT families
+                (kept in the table, excluded from training / metrics by default).
+The older strict rule (any 2+ families -> ambiguous) is kept as `label_strict`
+so the effect of the relabel can be reported. Each row also carries the
+TRACKER's contact ID (pipeline output, no truth) and its start time, for
+contact-level evaluation.
 
 Families are ILLUSTRATIVE waveform families, not drone models, with
 deliberately OVERLAPPING parameter ranges, so a single feature cannot give the
@@ -49,13 +56,15 @@ from magnull.dsp.spectrogram import estimate_noise_floor
 from magnull.eval.match import overlapping_labels
 from magnull.ml.features import FEATURE_NAMES, PATCH_SHAPE, SpectrogramBlock, feature_vector
 from magnull.sources.simulator import FHSSConfig, OFDMConfig, OvenConfig, scene
+from magnull.tracking.contacts import Tracker
 from magnull.tracking.profile import TrackedBurst
 
-DATASET_VERSION = "p8-sim-1"          # bump when labelling / session design changes
+DATASET_VERSION = "p8-sim-2"          # 2: dominant-overlap relabel, tracker contact IDs          # bump when labelling / session design changes
 FS = 20e6
 BLOCK_S = 0.05
 FAMILIES = ("fhss_fast", "fhss_slow", "ofdm_video", "oven")
 CLUTTER, AMBIGUOUS = "clutter", "ambiguous"
+DOMINANT_COVER = 0.70                 # share of the detection box one true burst must cover
 
 
 # ---------------------------------------------------------------- session design
@@ -165,22 +174,48 @@ def dataset_hash(cfg: DatasetConfig, specs: list[SessionSpec]) -> str:
 
 # ---------------------------------------------------------------- labelling
 
-def label_detection(b, truth: dict[str, list], fam_of: dict[str, str], slack_hz: float) -> str:
-    """Family / clutter / ambiguous for one detected burst (absolute freq = offset here)."""
+def box_cover(b, t) -> float:
+    """Share of detection b's time-frequency box covered by true burst t's box."""
+    lo = min(b.low_hz, b.freq_hz - b.bandwidth_hz / 2)
+    hi = max(b.high_hz, b.freq_hz + b.bandwidth_hz / 2)
+    dt = max(b.end_s - b.start_s, 1e-12)
+    df = max(hi - lo, 1.0)
+    ot = max(0.0, min(b.end_s, t.end_s) - max(b.start_s, t.start_s))
+    of = max(0.0, min(hi, t.freq_hz + t.bandwidth_hz / 2) - max(lo, t.freq_hz - t.bandwidth_hz / 2))
+    return (ot * of) / (dt * df)
+
+
+def label_detection(b, truth: dict[str, list], fam_of: dict[str, str], slack_hz: float,
+                    strict: bool = False) -> str:
+    """Family / clutter / ambiguous for one detected burst (frequencies are offsets).
+
+    `strict=True` is the P8 dataset v1 rule (any 2+ families -> ambiguous)."""
     tb = TrackedBurst(b.start_s, b.end_s, b.freq_hz, b.bandwidth_hz, b.snr_db, b.peak_power_db,
                       b.row_extent_hz)
-    fams = {fam_of[lbl] for lbl in overlapping_labels(tb, truth, slack_hz)}
+    hits = overlapping_labels(tb, truth, slack_hz)
+    fams = {fam_of[lbl] for lbl in hits}
     if not fams:
         return CLUTTER
-    if len(fams) > 1:
-        return AMBIGUOUS
-    return fams.pop()
+    if len(fams) == 1:
+        return fams.pop()
+    if not strict:
+        best, cover = None, 0.0
+        for lbl in hits:
+            for t in truth[lbl]:
+                c = box_cover(b, t)
+                if c > cover:
+                    best, cover = fam_of[lbl], c
+        if cover >= DOMINANT_COVER:
+            return best
+    return AMBIGUOUS
 
 
 def run_session(spec: SessionSpec, max_per_label: int) -> list[dict]:
     """Stream one session through the detector; return labelled feature rows."""
     cfgs, fam_of, snr_of = emitters_for(spec)
     det = BlockDetector(FS, params=WIDEBAND_2G4)
+    tracker = Tracker()
+    contact_of: dict[int, str] = {}
     slack = FS / det.fft_size
     truth: dict[str, list] = defaultdict(list)
     found: list[tuple] = []                     # (burst, block)
@@ -196,16 +231,34 @@ def run_session(spec: SessionSpec, max_per_label: int) -> list[dict]:
                                  estimate_noise_floor(res.power_db))
         bursts = res.bursts + (det.flush() if k == n_blocks - 1 else [])
         found += [(b, block) for b in bursts]
+        # The live tracker, stepped like the console (5 slices per block): its
+        # contact IDs are pipeline output; truth is joined only for labels.
+        steps = 5
+        for j in range(steps):
+            lo, hi = t0 + j * BLOCK_S / steps, t0 + (j + 1) * BLOCK_S / steps
+            batch = [b for b in bursts if lo <= b.start_s < hi or (j == 0 and b.start_s < lo)
+                     or (j == steps - 1 and b.start_s >= hi)]
+            tracked = [TrackedBurst(b.start_s, b.end_s, b.freq_hz, b.bandwidth_hz, b.snr_db,
+                                    b.peak_power_db, b.row_extent_hz) for b in batch]
+            pairs, _ = tracker.update(tracked, now_s=hi)
+            by_tb = {id(tb): cid for tb, cid in pairs}
+            for b, tb in zip(batch, tracked):
+                if id(tb) in by_tb:
+                    contact_of[id(b)] = by_tb[id(tb)]
     detections = [b for b, _ in found]
     rows = []
     for b, block in found:
         label = label_detection(b, truth, fam_of, slack)
+        label_strict = label_detection(b, truth, fam_of, slack, strict=True)
+        cid = contact_of.get(id(b))
         x, patch = feature_vector(b, block, detections)
         # nominal SNR of the emitter(s) it matched (for accuracy-vs-SNR curves)
         tb = TrackedBurst(b.start_s, b.end_s, b.freq_hz, b.bandwidth_hz, b.snr_db,
                           b.peak_power_db, b.row_extent_hz)
         hit = overlapping_labels(tb, truth, slack)
-        rows.append(dict(x=x, patch=patch.astype(np.float16), label=label,
+        rows.append(dict(x=x, patch=patch.astype(np.float16), label=label, label_strict=label_strict,
+                         contact_id=f"{spec.session_id}/{tracker.resolve(cid)}" if cid else "",
+                         start_s=float(b.start_s),
                          true_snr_db=float(max(snr_of[h] for h in hit)) if hit else float("nan")))
     # sample at most max_per_label per label (no duplication), seeded by the session
     rng = np.random.default_rng(spec.seed)
@@ -253,6 +306,9 @@ def build(cfg: DatasetConfig, out_dir: Path, specs: list[SessionSpec] | None = N
     np.savez_compressed(
         out, X=np.stack([r["x"] for r in rows]), patches=np.stack([r["patch"] for r in rows]),
         label=np.array([r["label"] for r in rows]), session_id=np.array([r["session_id"] for r in rows]),
+        label_strict=np.array([r["label_strict"] for r in rows]),
+        contact_id=np.array([r["contact_id"] for r in rows]),
+        start_s=np.array([r["start_s"] for r in rows], dtype=np.float64),
         scene_type=np.array([r["scene_type"] for r in rows]), split=np.array([r["split"] for r in rows]),
         family=np.array([r["family"] for r in rows]),
         true_snr_db=np.array([r["true_snr_db"] for r in rows], dtype=np.float32),
@@ -296,6 +352,12 @@ def summarize(t: dict) -> dict:
         sessions_built_around_family=dict(per_family_sessions),
         matched_share=round(float(matched.mean()), 4),
         clutter=int((labels == CLUTTER).sum()), ambiguous=int((labels == AMBIGUOUS).sum()),
+        relabel=dict(rule=f"one true burst covers >= {DOMINANT_COVER:.0%} of the detection box",
+                     ambiguous_before=int((t["label_strict"] == AMBIGUOUS).sum()),
+                     ambiguous_after=int((labels == AMBIGUOUS).sum()),
+                     reassigned_to=dict(Counter(labels[(t["label_strict"] == AMBIGUOUS)
+                                                       & (labels != AMBIGUOUS)].tolist()))),
+        contacts=int(len(set(t["contact_id"][t["contact_id"] != ""]))),
         classes=classes)
 
 

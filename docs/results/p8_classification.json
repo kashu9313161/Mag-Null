@@ -1,63 +1,199 @@
 {
-  "model": "gradient-boosted trees (HistGradientBoostingClassifier), isotonic-calibrated",
+  "model": "gradient-boosted trees (HistGradientBoostingClassifier)",
   "label": "sim-trained",
   "classes": [
-    "clutter",
     "fhss_fast",
     "fhss_slow",
     "ofdm_video",
     "oven"
   ],
   "n_folds": 5,
-  "excluded_ambiguous": 2873,
-  "rows": {
-    "cv": 11462,
-    "test": 3179
+  "inner_folds_for_calibration": 3,
+  "selection_rule": "lowest CV Brier among variants within 0.01 of best CV macro-F1",
+  "variants_cv": [
+    {
+      "class_weight": "none",
+      "calibrator": "none",
+      "accuracy": 0.8566,
+      "macro_f1": 0.8622,
+      "ece": 0.0719,
+      "brier": 0.229
+    },
+    {
+      "class_weight": "none",
+      "calibrator": "temperature",
+      "accuracy": 0.8566,
+      "macro_f1": 0.8622,
+      "ece": 0.029,
+      "brier": 0.2159
+    },
+    {
+      "class_weight": "none",
+      "calibrator": "sigmoid",
+      "accuracy": 0.8589,
+      "macro_f1": 0.8647,
+      "ece": 0.0198,
+      "brier": 0.2107
+    },
+    {
+      "class_weight": "none",
+      "calibrator": "isotonic",
+      "accuracy": 0.8548,
+      "macro_f1": 0.8612,
+      "ece": 0.0227,
+      "brier": 0.2147
+    },
+    {
+      "class_weight": "balanced",
+      "calibrator": "none",
+      "accuracy": 0.853,
+      "macro_f1": 0.859,
+      "ece": 0.068,
+      "brier": 0.2326
+    },
+    {
+      "class_weight": "balanced",
+      "calibrator": "temperature",
+      "accuracy": 0.853,
+      "macro_f1": 0.859,
+      "ece": 0.0247,
+      "brier": 0.2197
+    },
+    {
+      "class_weight": "balanced",
+      "calibrator": "sigmoid",
+      "accuracy": 0.8561,
+      "macro_f1": 0.8622,
+      "ece": 0.0192,
+      "brier": 0.2124
+    },
+    {
+      "class_weight": "balanced",
+      "calibrator": "isotonic",
+      "accuracy": 0.8475,
+      "macro_f1": 0.8549,
+      "ece": 0.0252,
+      "brier": 0.2144
+    }
+  ],
+  "chosen": {
+    "class_weight": "none",
+    "calibrator": "sigmoid",
+    "accuracy": 0.8589,
+    "macro_f1": 0.8647,
+    "ece": 0.0198,
+    "brier": 0.2107
+  },
+  "excluded": {
+    "ambiguous": 1202
   },
   "sessions": {
     "cv": 76,
     "test": 20
   },
+  "mix": {
+    "cv": {
+      "rows": 12311,
+      "multi_share": 0.6297,
+      "snr_bins_db": [
+        [
+          0.0,
+          5.0
+        ],
+        [
+          5.0,
+          10.0
+        ],
+        [
+          10.0,
+          15.0
+        ],
+        [
+          15.0,
+          20.0
+        ],
+        [
+          20.0,
+          25.0
+        ]
+      ],
+      "snr_bin_counts": [
+        1901,
+        2737,
+        2337,
+        2565,
+        2771
+      ],
+      "snr_median_db": 12.88
+    },
+    "test": {
+      "rows": 3328,
+      "multi_share": 0.6505,
+      "snr_bins_db": [
+        [
+          0.0,
+          5.0
+        ],
+        [
+          5.0,
+          10.0
+        ],
+        [
+          10.0,
+          15.0
+        ],
+        [
+          15.0,
+          20.0
+        ],
+        [
+          20.0,
+          25.0
+        ]
+      ],
+      "snr_bin_counts": [
+        292,
+        708,
+        810,
+        613,
+        905
+      ],
+      "snr_median_db": 14.72
+    }
+  },
   "cv": {
     "split": "cv_out_of_fold",
     "gbt": {
-      "accuracy": 0.8184,
-      "macro_f1": 0.6697,
+      "accuracy": 0.8589,
+      "macro_f1": 0.8647,
       "per_class": {
-        "clutter": {
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0,
-          "support": 99
-        },
         "fhss_fast": {
-          "precision": 0.7439,
-          "recall": 0.7329,
-          "f1": 0.7384,
-          "support": 3560
+          "precision": 0.7752,
+          "recall": 0.8665,
+          "f1": 0.8183,
+          "support": 3760
         },
         "fhss_slow": {
-          "precision": 0.6588,
-          "recall": 0.7004,
-          "f1": 0.679,
-          "support": 2837
+          "precision": 0.8084,
+          "recall": 0.7664,
+          "f1": 0.7868,
+          "support": 2945
         },
         "ofdm_video": {
-          "precision": 0.9827,
-          "recall": 0.9816,
-          "f1": 0.9821,
-          "support": 2658
+          "precision": 0.9754,
+          "recall": 0.9578,
+          "f1": 0.9665,
+          "support": 2728
         },
         "oven": {
-          "precision": 0.9556,
-          "recall": 0.9428,
-          "f1": 0.9492,
-          "support": 2308
+          "precision": 0.9276,
+          "recall": 0.8499,
+          "f1": 0.887,
+          "support": 2878
         }
       },
       "confusion": {
         "classes": [
-          "clutter",
           "fhss_fast",
           "fhss_slow",
           "ofdm_video",
@@ -65,121 +201,122 @@
         ],
         "matrix": [
           [
-            0,
-            11,
-            82,
-            1,
-            5
+            3258,
+            403,
+            16,
+            83
           ],
           [
-            2,
-            2609,
-            885,
+            609,
+            2257,
             14,
-            50
+            65
           ],
           [
-            3,
-            820,
-            1987,
-            8,
-            19
+            44,
+            28,
+            2613,
+            43
           ],
           [
-            0,
-            13,
-            9,
-            2609,
-            27
-          ],
-          [
-            2,
-            54,
-            53,
-            23,
-            2176
+            292,
+            104,
+            36,
+            2446
           ]
         ]
       },
-      "n": 11462,
+      "n": 12311,
       "calibration": {
-        "ece_before": 0.0705,
-        "ece_after": 0.0744,
-        "brier_before": 0.2082,
-        "brier_after": 0.2719
+        "ece_before": 0.0719,
+        "ece_after": 0.0198,
+        "brier_before": 0.229,
+        "brier_after": 0.2107
+      },
+      "bootstrap": {
+        "accuracy_95ci": [
+          0.8178,
+          0.8967
+        ],
+        "macro_f1_95ci": [
+          0.8269,
+          0.8979
+        ],
+        "resampled_unit": "session",
+        "n_boot": 1000
       },
       "accuracy_vs_true_snr_db": [
         {
           "lo": 0.0,
           "hi": 5.0,
-          "n": 1917,
-          "accuracy": 0.7235
+          "n": 1901,
+          "accuracy": 0.7643
         },
         {
           "lo": 5.0,
           "hi": 10.0,
-          "n": 2638,
-          "accuracy": 0.8196
+          "n": 2737,
+          "accuracy": 0.8593
         },
         {
           "lo": 10.0,
           "hi": 15.0,
-          "n": 2127,
-          "accuracy": 0.8152
+          "n": 2337,
+          "accuracy": 0.8361
         },
         {
           "lo": 15.0,
           "hi": 20.0,
-          "n": 2398,
-          "accuracy": 0.9133
+          "n": 2565,
+          "accuracy": 0.9064
         },
         {
           "lo": 20.0,
           "hi": 25.0,
-          "n": 2283,
-          "accuracy": 0.8357
+          "n": 2771,
+          "accuracy": 0.8986
         }
       ],
       "accuracy_by_scene_type": {
         "multi": {
-          "n": 6851,
-          "accuracy": 0.7813
+          "n": 7752,
+          "accuracy": 0.823
         },
         "single": {
-          "n": 4611,
-          "accuracy": 0.8736
+          "n": 4559,
+          "accuracy": 0.9199
         }
       }
     },
     "coarse_task": {
       "note": "hopper / wideband / swept / other: the most the rule baseline can say",
       "gbt": {
-        "accuracy": 0.9672,
-        "macro_f1": 0.7267,
+        "accuracy": 0.9411,
+        "macro_f1": 0.7016,
         "per_class": {
           "hopper": {
-            "precision": 0.966,
-            "recall": 0.985,
-            "f1": 0.9754,
-            "support": 6397
+            "precision": 0.9331,
+            "recall": 0.9735,
+            "f1": 0.9528,
+            "support": 6705
           },
           "wideband": {
-            "precision": 0.9827,
-            "recall": 0.9816,
-            "f1": 0.9821,
-            "support": 2658
+            "precision": 0.9754,
+            "recall": 0.9578,
+            "f1": 0.9665,
+            "support": 2728
           },
           "swept": {
-            "precision": 0.9556,
-            "recall": 0.9428,
-            "f1": 0.9492,
-            "support": 2308
+            "precision": 0.9276,
+            "recall": 0.8499,
+            "f1": 0.887,
+            "support": 2878
           },
           "other": {
             "precision": 0.0,
             "recall": 0.0,
             "f1": 0.0,
-            "support": 99
+            "support": 0
           }
         },
         "confusion": {
@@ -191,60 +328,60 @@
           ],
           "matrix": [
             [
-              6301,
-              22,
-              69,
-              5
-            ],
-            [
-              22,
-              2609,
-              27,
+              6527,
+              30,
+              148,
               0
             ],
             [
-              107,
-              23,
-              2176,
-              2
+              72,
+              2613,
+              43,
+              0
             ],
             [
-              93,
-              1,
-              5,
+              396,
+              36,
+              2446,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
               0
             ]
           ]
         },
-        "n": 11462
+        "n": 12311
       },
       "rule_baseline": {
-        "accuracy": 0.7689,
-        "macro_f1": 0.6283,
+        "accuracy": 0.749,
+        "macro_f1": 0.5874,
         "per_class": {
           "hopper": {
-            "precision": 0.9775,
-            "recall": 0.6325,
-            "f1": 0.768,
-            "support": 6397
+            "precision": 0.9365,
+            "recall": 0.6334,
+            "f1": 0.7557,
+            "support": 6705
           },
           "wideband": {
-            "precision": 0.9776,
-            "recall": 0.9503,
-            "f1": 0.9638,
-            "support": 2658
+            "precision": 0.9761,
+            "recall": 0.9124,
+            "f1": 0.9432,
+            "support": 2728
           },
           "swept": {
-            "precision": 0.5043,
-            "recall": 0.9593,
-            "f1": 0.6611,
-            "support": 2308
+            "precision": 0.5222,
+            "recall": 0.8634,
+            "f1": 0.6508,
+            "support": 2878
           },
           "other": {
-            "precision": 0.0774,
-            "recall": 0.2727,
-            "f1": 0.1205,
-            "support": 99
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
           }
         },
         "confusion": {
@@ -256,75 +393,149 @@
           ],
           "matrix": [
             [
-              4046,
-              37,
-              2064,
-              250
+              4247,
+              35,
+              2095,
+              328
             ],
             [
-              1,
-              2526,
-              108,
-              23
+              25,
+              2489,
+              179,
+              35
             ],
             [
-              27,
-              18,
-              2214,
-              49
+              263,
+              26,
+              2485,
+              104
             ],
             [
-              65,
-              3,
-              4,
-              27
+              0,
+              0,
+              0,
+              0
             ]
           ]
         },
-        "n": 11462
+        "n": 12311
       }
+    },
+    "clutter": {
+      "count": 99,
+      "predicted_as": {
+        "fhss_fast": 25,
+        "fhss_slow": 69,
+        "ofdm_video": 0,
+        "oven": 5
+      },
+      "mean_confidence": 0.8099,
+      "note": "families only were trained; open-set rejection is evaluated separately"
+    },
+    "contact_level": {
+      "after_1": {
+        "contacts": 613,
+        "accuracy": 0.7292,
+        "per_class": {
+          "fhss_fast": {
+            "contacts": 148,
+            "accuracy": 0.7095
+          },
+          "fhss_slow": {
+            "contacts": 126,
+            "accuracy": 0.6032
+          },
+          "ofdm_video": {
+            "contacts": 140,
+            "accuracy": 0.85
+          },
+          "oven": {
+            "contacts": 199,
+            "accuracy": 0.7387
+          }
+        }
+      },
+      "after_5": {
+        "contacts": 257,
+        "accuracy": 0.8444,
+        "per_class": {
+          "fhss_fast": {
+            "contacts": 71,
+            "accuracy": 0.8169
+          },
+          "fhss_slow": {
+            "contacts": 70,
+            "accuracy": 0.7714
+          },
+          "ofdm_video": {
+            "contacts": 52,
+            "accuracy": 0.9231
+          },
+          "oven": {
+            "contacts": 64,
+            "accuracy": 0.8906
+          }
+        }
+      },
+      "after_20": {
+        "contacts": 177,
+        "accuracy": 0.9209,
+        "per_class": {
+          "fhss_fast": {
+            "contacts": 50,
+            "accuracy": 0.92
+          },
+          "fhss_slow": {
+            "contacts": 52,
+            "accuracy": 0.8462
+          },
+          "ofdm_video": {
+            "contacts": 34,
+            "accuracy": 1.0
+          },
+          "oven": {
+            "contacts": 41,
+            "accuracy": 0.9512
+          }
+        }
+      },
+      "note": "contacts = live tracker output; only bursts present in the (per-session capped) table are used"
     }
   },
+  "dataset_hash": "595ab52938285a1ef93751ef1fb23f4aa4a87e29945dca1a48fa49f9abd3c540",
   "test": {
     "split": "frozen_test",
     "gbt": {
-      "accuracy": 0.8783,
-      "macro_f1": 0.7113,
+      "accuracy": 0.869,
+      "macro_f1": 0.8751,
       "per_class": {
-        "clutter": {
-          "precision": 0.0,
-          "recall": 0.0,
-          "f1": 0.0,
-          "support": 1
-        },
         "fhss_fast": {
-          "precision": 0.7566,
-          "recall": 0.8835,
-          "f1": 0.8151,
-          "support": 841
+          "precision": 0.7225,
+          "recall": 0.9293,
+          "f1": 0.813,
+          "support": 849
         },
         "fhss_slow": {
-          "precision": 0.8944,
-          "recall": 0.7594,
-          "f1": 0.8214,
-          "support": 1060
+          "precision": 0.939,
+          "recall": 0.7015,
+          "f1": 0.8031,
+          "support": 1119
         },
         "ofdm_video": {
-          "precision": 0.9918,
-          "recall": 0.9713,
-          "f1": 0.9814,
-          "support": 871
+          "precision": 0.992,
+          "recall": 0.9875,
+          "f1": 0.9897,
+          "support": 878
         },
         "oven": {
-          "precision": 0.9005,
-          "recall": 0.9803,
-          "f1": 0.9387,
-          "support": 406
+          "precision": 0.8574,
+          "recall": 0.9357,
+          "f1": 0.8948,
+          "support": 482
         }
       },
       "confusion": {
         "classes": [
-          "clutter",
           "fhss_fast",
           "fhss_slow",
           "ofdm_video",
@@ -332,121 +543,122 @@
         ],
         "matrix": [
           [
+            789,
+            42,
             0,
-            1,
-            0,
-            0,
-            0
+            18
           ],
           [
-            1,
-            743,
-            92,
-            1,
-            4
-          ],
-          [
-            1,
-            215,
-            805,
+            278,
+            785,
             4,
-            35
+            52
           ],
           [
-            0,
-            20,
-            0,
-            846,
+            5,
+            1,
+            867,
             5
           ],
           [
-            0,
+            20,
+            8,
             3,
-            3,
-            2,
-            398
+            451
           ]
         ]
       },
-      "n": 3179,
+      "n": 3328,
       "calibration": {
-        "ece_before": 0.0599,
-        "ece_after": 0.0249,
-        "brier_before": 0.1657,
-        "brier_after": 0.1584
+        "ece_before": 0.0818,
+        "ece_after": 0.029,
+        "brier_before": 0.207,
+        "brier_after": 0.1868
+      },
+      "bootstrap": {
+        "accuracy_95ci": [
+          0.8016,
+          0.9414
+        ],
+        "macro_f1_95ci": [
+          0.8016,
+          0.9372
+        ],
+        "resampled_unit": "session",
+        "n_boot": 1000
       },
       "accuracy_vs_true_snr_db": [
         {
           "lo": 0.0,
           "hi": 5.0,
-          "n": 315,
-          "accuracy": 0.5873
+          "n": 292,
+          "accuracy": 0.7671
         },
         {
           "lo": 5.0,
           "hi": 10.0,
-          "n": 720,
-          "accuracy": 0.75
+          "n": 708,
+          "accuracy": 0.6794
         },
         {
           "lo": 10.0,
           "hi": 15.0,
-          "n": 818,
-          "accuracy": 0.9694
+          "n": 810,
+          "accuracy": 0.9691
         },
         {
           "lo": 15.0,
           "hi": 20.0,
-          "n": 560,
-          "accuracy": 0.9411
+          "n": 613,
+          "accuracy": 0.9005
         },
         {
           "lo": 20.0,
           "hi": 25.0,
-          "n": 765,
-          "accuracy": 0.9765
+          "n": 905,
+          "accuracy": 0.9392
         }
       ],
       "accuracy_by_scene_type": {
         "multi": {
-          "n": 2016,
-          "accuracy": 0.8571
+          "n": 2165,
+          "accuracy": 0.836
         },
         "single": {
           "n": 1163,
-          "accuracy": 0.9149
+          "accuracy": 0.9304
         }
       }
     },
     "coarse_task": {
       "note": "hopper / wideband / swept / other: the most the rule baseline can say",
       "gbt": {
-        "accuracy": 0.9748,
-        "macro_f1": 0.7252,
+        "accuracy": 0.9651,
+        "macro_f1": 0.7142,
         "per_class": {
           "hopper": {
-            "precision": 0.9857,
-            "recall": 0.9758,
-            "f1": 0.9807,
-            "support": 1901
+            "precision": 0.9824,
+            "recall": 0.9624,
+            "f1": 0.9723,
+            "support": 1968
           },
           "wideband": {
-            "precision": 0.9918,
-            "recall": 0.9713,
-            "f1": 0.9814,
-            "support": 871
+            "precision": 0.992,
+            "recall": 0.9875,
+            "f1": 0.9897,
+            "support": 878
           },
           "swept": {
-            "precision": 0.9005,
-            "recall": 0.9803,
-            "f1": 0.9387,
-            "support": 406
+            "precision": 0.8574,
+            "recall": 0.9357,
+            "f1": 0.8948,
+            "support": 482
           },
           "other": {
             "precision": 0.0,
             "recall": 0.0,
             "f1": 0.0,
-            "support": 1
+            "support": 0
           }
         },
         "confusion": {
@@ -458,60 +670,60 @@
           ],
           "matrix": [
             [
-              1855,
-              5,
-              39,
-              2
-            ],
-            [
-              20,
-              846,
-              5,
+              1894,
+              4,
+              70,
               0
             ],
             [
               6,
-              2,
-              398,
+              867,
+              5,
               0
             ],
             [
-              1,
+              28,
+              3,
+              451,
+              0
+            ],
+            [
+              0,
               0,
               0,
               0
             ]
           ]
         },
-        "n": 3179
+        "n": 3328
       },
       "rule_baseline": {
-        "accuracy": 0.7493,
-        "macro_f1": 0.5699,
+        "accuracy": 0.7512,
+        "macro_f1": 0.5716,
         "per_class": {
           "hopper": {
-            "precision": 1.0,
-            "recall": 0.6097,
-            "f1": 0.7575,
-            "support": 1901
+            "precision": 0.9808,
+            "recall": 0.624,
+            "f1": 0.7627,
+            "support": 1968
           },
           "wideband": {
-            "precision": 0.9869,
-            "recall": 0.9529,
-            "f1": 0.9696,
-            "support": 871
+            "precision": 0.9857,
+            "recall": 0.9442,
+            "f1": 0.9645,
+            "support": 878
           },
           "swept": {
-            "precision": 0.3716,
-            "recall": 0.9655,
-            "f1": 0.5366,
-            "support": 406
+            "precision": 0.4016,
+            "recall": 0.9191,
+            "f1": 0.559,
+            "support": 482
           },
           "other": {
-            "precision": 0.0081,
-            "recall": 1.0,
-            "f1": 0.016,
-            "support": 1
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
           }
         },
         "confusion": {
@@ -523,37 +735,138 @@
           ],
           "matrix": [
             [
-              1159,
+              1228,
               7,
-              624,
-              111
+              619,
+              114
+            ],
+            [
+              5,
+              829,
+              41,
+              3
+            ],
+            [
+              19,
+              5,
+              443,
+              15
             ],
             [
               0,
-              830,
-              39,
-              2
-            ],
-            [
-              0,
-              4,
-              392,
-              10
-            ],
-            [
               0,
               0,
-              0,
-              1
+              0
             ]
           ]
         },
-        "n": 3179
+        "n": 3328
       }
+    },
+    "clutter": {
+      "count": 1,
+      "predicted_as": {
+        "fhss_fast": 1,
+        "fhss_slow": 0,
+        "ofdm_video": 0,
+        "oven": 0
+      },
+      "mean_confidence": 0.6975,
+      "note": "families only were trained; open-set rejection is evaluated separately"
+    },
+    "contact_level": {
+      "after_1": {
+        "contacts": 142,
+        "accuracy": 0.6761,
+        "per_class": {
+          "fhss_fast": {
+            "contacts": 24,
+            "accuracy": 0.6667
+          },
+          "fhss_slow": {
+            "contacts": 60,
+            "accuracy": 0.4333
+          },
+          "ofdm_video": {
+            "contacts": 28,
+            "accuracy": 0.9286
+          },
+          "oven": {
+            "contacts": 30,
+            "accuracy": 0.9333
+          }
+        }
+      },
+      "after_5": {
+        "contacts": 72,
+        "accuracy": 0.8056,
+        "per_class": {
+          "fhss_fast": {
+            "contacts": 15,
+            "accuracy": 0.9333
+          },
+          "fhss_slow": {
+            "contacts": 32,
+            "accuracy": 0.5938
+          },
+          "ofdm_video": {
+            "contacts": 15,
+            "accuracy": 1.0
+          },
+          "oven": {
+            "contacts": 10,
+            "accuracy": 1.0
+          }
+        }
+      },
+      "after_20": {
+        "contacts": 49,
+        "accuracy": 0.7959,
+        "per_class": {
+          "fhss_fast": {
+            "contacts": 9,
+            "accuracy": 1.0
+          },
+          "fhss_slow": {
+            "contacts": 21,
+            "accuracy": 0.5238
+          },
+          "ofdm_video": {
+            "contacts": 11,
+            "accuracy": 1.0
+          },
+          "oven": {
+            "contacts": 8,
+            "accuracy": 1.0
+          }
+        }
+      },
+      "note": "contacts = live tracker output; only bursts present in the (per-session capped) table are used"
     }
   },
-  "dataset_hash": "fc4c07ef58007978264109b0759f9b5b9a2c16be276179e35614320af8c6dfd1",
-  "command": "python -m magnull.eval.train_classifier --table data\\ml\\sim_v1.npz",
-  "git_commit": "447ae8d4ef216e01ad404d2f78fe119b7b357ea9",
-  "seconds": 9.7
+  "test_evaluations": [
+    {
+      "timestamp": "2026-11-29T18:12:31+05:30",
+      "git_commit": "447ae8d4ef216e01ad404d2f78fe119b7b357ea9",
+      "dataset_hash": "fc4c07ef58007978264109b0759f9b5b9a2c16be276179e35614320af8c6dfd1",
+      "reason": "commit 5: first GBT baseline, scored before the test-set lock (results superseded)"
+    },
+    {
+      "timestamp": "2026-11-29T13:27:31+00:00",
+      "git_commit": "675e0104af0ceb9f89f1ccaa0bc11c27a9dd5c60",
+      "reason": "variant fixed on CV (no weights + sigmoid); dataset v2 relabel; families-only training",
+      "dataset_hash": "595ab52938285a1ef93751ef1fb23f4aa4a87e29945dca1a48fa49f9abd3c540",
+      "chosen": {
+        "class_weight": "none",
+        "calibrator": "sigmoid",
+        "accuracy": 0.8589,
+        "macro_f1": 0.8647,
+        "ece": 0.0198,
+        "brier": 0.2107
+      }
+    }
+  ],
+  "command": "python -m magnull.eval.train_classifier --table data\\ml\\sim_v1.npz --score-test --reason \"variant fixed on CV (no weights + sigmoid); dataset v2 relabel; families-only training\"",
+  "git_commit": "675e0104af0ceb9f89f1ccaa0bc11c27a9dd5c60",
+  "seconds": 80.4
 }

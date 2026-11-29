@@ -1,7 +1,7 @@
 {
-  "dataset_hash": "fc4c07ef58007978264109b0759f9b5b9a2c16be276179e35614320af8c6dfd1",
-  "dataset_version": "p8-sim-1",
-  "rows": 17514,
+  "dataset_hash": "595ab52938285a1ef93751ef1fb23f4aa4a87e29945dca1a48fa49f9abd3c540",
+  "dataset_version": "p8-sim-2",
+  "rows": 16941,
   "sessions": 96,
   "sessions_by_split": {
     "cv": 76,
@@ -12,23 +12,35 @@
     "multi": 40
   },
   "sessions_built_around_family": {
-    "ofdm_video": 24,
     "fhss_slow": 24,
-    "fhss_fast": 24,
-    "oven": 24
+    "oven": 24,
+    "ofdm_video": 24,
+    "fhss_fast": 24
   },
-  "matched_share": 0.8303,
+  "matched_share": 0.9231,
   "clutter": 100,
-  "ambiguous": 2873,
+  "ambiguous": 1202,
+  "relabel": {
+    "rule": "one true burst covers >= 70% of the detection box",
+    "ambiguous_before": 2772,
+    "ambiguous_after": 1202,
+    "reassigned_to": {
+      "fhss_fast": 344,
+      "fhss_slow": 297,
+      "ofdm_video": 185,
+      "oven": 744
+    }
+  },
+  "contacts": 819,
   "classes": {
     "ambiguous": {
-      "bursts": 2873,
-      "sessions": 40,
-      "nan_context_fraction": 0.048,
+      "bursts": 1202,
+      "sessions": 38,
+      "nan_context_fraction": 0.0499,
       "context_window_share": {
-        "0.1 s": 0.7355,
-        "1.0 s": 0.2165,
-        "none": 0.048
+        "0.1 s": 0.7196,
+        "1.0 s": 0.2304,
+        "none": 0.0499
       }
     },
     "clutter": {
@@ -42,48 +54,48 @@
       }
     },
     "fhss_fast": {
-      "bursts": 4401,
-      "sessions": 42,
-      "nan_context_fraction": 0.0143,
+      "bursts": 4609,
+      "sessions": 43,
+      "nan_context_fraction": 0.0165,
       "context_window_share": {
-        "0.1 s": 0.9455,
-        "1.0 s": 0.0402,
-        "none": 0.0143
+        "0.1 s": 0.9375,
+        "1.0 s": 0.046,
+        "none": 0.0165
       }
     },
     "fhss_slow": {
-      "bursts": 3897,
+      "bursts": 4064,
       "sessions": 37,
-      "nan_context_fraction": 0.0136,
+      "nan_context_fraction": 0.0165,
       "context_window_share": {
-        "0.1 s": 0.913,
-        "1.0 s": 0.0734,
-        "none": 0.0136
+        "0.1 s": 0.9021,
+        "1.0 s": 0.0814,
+        "none": 0.0165
       }
     },
     "ofdm_video": {
-      "bursts": 3529,
+      "bursts": 3606,
       "sessions": 33,
-      "nan_context_fraction": 0.0167,
+      "nan_context_fraction": 0.0202,
       "context_window_share": {
-        "0.1 s": 0.9005,
-        "1.0 s": 0.0827,
-        "none": 0.0167
+        "0.1 s": 0.8838,
+        "1.0 s": 0.096,
+        "none": 0.0202
       }
     },
     "oven": {
-      "bursts": 2714,
+      "bursts": 3360,
       "sessions": 39,
-      "nan_context_fraction": 0.0298,
+      "nan_context_fraction": 0.0369,
       "context_window_share": {
-        "0.1 s": 0.8147,
-        "1.0 s": 0.1555,
-        "none": 0.0298
+        "0.1 s": 0.7949,
+        "1.0 s": 0.1682,
+        "none": 0.0369
       }
     }
   },
   "command": "python -m magnull.eval.datasets",
-  "git_commit": "192f05d91c392e5efa94aa1e1989b66dc2643f43",
+  "git_commit": "675e0104af0ceb9f89f1ccaa0bc11c27a9dd5c60",
   "table": "data\\ml\\sim_v1.npz",
   "config": {
     "name": "sim_v1",

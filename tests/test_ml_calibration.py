@@ -51,3 +51,15 @@ def test_pav_pools_violations():
     kx, ky = _pav(np.array([1.0, 2, 3, 4]), np.array([0.0, 1, 0, 1]))
     assert np.all(np.diff(ky) >= 0)
     assert np.interp(2.5, kx, ky) == pytest.approx(0.5)        # the 1,0 pair pooled to 0.5
+
+
+def test_sigmoid_and_temperature_on_probabilities_improve_overconfident_scores():
+    from magnull.ml.calibration import CALIBRATORS
+    logits, y = overconfident(seed=2)
+    p = softmax(logits)
+    for name in ("temperature", "sigmoid"):
+        cal = CALIBRATORS[name]().fit(p[:2000], y[:2000])
+        q = cal.transform(p[2000:])
+        np.testing.assert_allclose(q.sum(axis=1), 1.0)
+        assert brier(q, y[2000:]) < brier(p[2000:], y[2000:]), name
+    assert CALIBRATORS["none"]().fit(p, y).transform(p) is p

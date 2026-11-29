@@ -22,11 +22,14 @@ COARSE = {"fhss_fast": "hopper", "fhss_slow": "hopper", "ofdm_video": "wideband"
           "oven": "swept", "clutter": "other"}
 
 
-def make_gbt(seed: int = 0) -> HistGradientBoostingClassifier:
+def make_gbt(seed: int = 0, balanced: bool = False) -> HistGradientBoostingClassifier:
     """The baseline. Hyper-parameters are fixed (not tuned on any test data):
     300 boosting rounds, learning rate 0.1, early stopping on an internal 10 %
-    validation slice of the training data."""
-    return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.1, class_weight="balanced",
+    validation slice of the training data. `balanced` weights classes inversely
+    to their frequency (compared against unweighted on CV; weighting skews the
+    raw probabilities, which calibration then has to undo)."""
+    return HistGradientBoostingClassifier(max_iter=300, learning_rate=0.1,
+                                          class_weight="balanced" if balanced else None,
                                           early_stopping=True, validation_fraction=0.1,
                                           random_state=seed)
 
