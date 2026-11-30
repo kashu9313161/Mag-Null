@@ -219,6 +219,74 @@ peak memory, and a comparison limited to what the dataset itself states.
 120 MS/s the 2.4 GHz profile picks an 8192-point FFT (14.6 kHz bins, 68 us
 rows); the simulator and RTL-SDR keep exactly their previous settings.
 
+## Emitter classification, sim-trained (Phase 8a, in progress)
+
+> **Sim-trained.** The classifier has only ever seen **simulated** data:
+> four ILLUSTRATIVE waveform families with deliberately overlapping parameter
+> ranges (`fhss_fast`, `fhss_slow`, `ofdm_video`, `oven`). They are not drone
+> models and not real protocols. No real RF recording was used for training,
+> and real-RF performance is **unmeasured** until phase 8b (DroneDetect). The
+> console does not run this model on live RF.
+
+Every number below is from
+[docs/results/p8_classification.json](docs/results/p8_classification.json),
+written by `python -m magnull.eval.train_classifier --cnn` (dataset hash
+`595ab5293828…`, 76 CV sessions, 20 frozen test sessions). Splits are grouped
+by session (5-fold `GroupKFold`); 1,202 ambiguous bursts are excluded; clutter
+is not trained.
+
+**Chosen model:** gradient-boosted trees, no class weights, sigmoid
+calibration cross-fitted inside each training fold, picked on CV only (lowest
+Brier among variants within 0.01 of the best macro-F1).
+
+| Model (CV, per-fold mean ± std) | Accuracy | Macro-F1 | Brier | vs chosen (paired over folds) |
+|---|---|---|---|---|
+| **GBT, no weights + sigmoid** | **0.859 ± 0.039** | **0.864 ± 0.030** | **0.211 ± 0.054** | — |
+| GBT, no weights + temperature | 0.857 ± 0.033 | 0.860 ± 0.027 | 0.216 ± 0.057 | all within noise |
+| GBT, no weights + isotonic | 0.855 ± 0.035 | 0.861 ± 0.026 | 0.215 ± 0.054 | within noise (its ECE is better) |
+| GBT, no weights, uncalibrated | 0.857 ± 0.033 | 0.860 ± 0.027 | 0.229 ± 0.058 | Brier worse, beyond noise |
+| GBT, balanced + sigmoid | 0.856 ± 0.038 | 0.862 ± 0.030 | 0.213 ± 0.059 | all within noise |
+| CNN on burst patches | 0.735 ± 0.076 | 0.743 ± 0.071 | 0.384 ± 0.072 | accuracy, F1, Brier worse, beyond noise |
+
+"Within noise" means the mean per-fold difference from the chosen model is
+under 2 standard errors over the 5 folds. In practice **all calibrated GBT
+variants are indistinguishable**; calibration itself clearly helps (Brier);
+the CNN is clearly worse. Per-fold ECE is ~0.05 for every variant (higher than
+the pooled out-of-fold ECE of 0.020, because ECE is biased upward on the
+smaller per-fold samples).
+
+**Why the CNN underperforms:** it sees one burst's 32×64 spectrogram patch
+only, so it has none of the inter-burst timing (hop interval, duty cycle,
+channel count) that separates the overlapping hopper families, and about 12k
+training patches is little data for learning from pixels; the GBT gets those
+timing features directly.
+
+**Chosen model, CV out-of-fold** (pooled; 95 % CI from 1,000 bootstrap
+resamples of sessions): accuracy **0.859** [0.818, 0.897], macro-F1 **0.865**
+[0.827, 0.898], ECE 0.072 → 0.020 and Brier 0.229 → 0.211 after calibration.
+
+Confusion matrix (rows = true, columns = predicted):
+
+| | fhss_fast | fhss_slow | ofdm_video | oven |
+|---|---:|---:|---:|---:|
+| **fhss_fast** | 3,258 | 403 | 16 | 83 |
+| **fhss_slow** | 609 | 2,257 | 14 | 65 |
+| **ofdm_video** | 44 | 28 | 2,613 | 43 |
+| **oven** | 292 | 104 | 36 | 2,446 |
+
+The main error is fast vs slow hoppers, whose parameter ranges overlap by design.
+
+- **Against the existing rules** (coarse task hopper / wideband / swept / other):
+  GBT 0.941 vs rule-based `waveform_type` 0.749.
+- **Single- vs multi-emitter sessions:** 0.920 vs 0.823.
+- **Contact level** (live tracker contacts, summed calibrated log-probabilities):
+  0.73 after 1 burst, 0.84 after 5, 0.92 after 20.
+- **Clutter** (99 false detections, not trained): all assigned to a family,
+  mean confidence 0.81. Rejecting them is the job of the open-set step, still to come.
+
+The frozen test set was scored once with the chosen model and is locked; its
+result and the log of every look at it are in the JSON (`test_evaluations`).
+
 ## Tests
 
 ```powershell

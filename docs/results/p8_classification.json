@@ -1,6 +1,176 @@
 {
   "model": "gradient-boosted trees (HistGradientBoostingClassifier)",
   "label": "sim-trained",
+  "training_data": {
+    "source": "simulator only (magnull.eval.datasets, dataset version in dataset_hash)",
+    "label": "sim-trained",
+    "classes": [
+      "fhss_fast",
+      "fhss_slow",
+      "ofdm_video",
+      "oven"
+    ],
+    "class_meaning": "ILLUSTRATIVE simulated waveform families with overlapping parameter ranges; not drone models and not real protocols",
+    "not_trained_on": "any real RF recording; clutter (false detections) and ambiguous bursts are excluded from training",
+    "validity": "numbers describe performance on the simulator's families only; real-RF performance is unmeasured until phase 8b (DroneDetect)"
+  },
+  "variants_vs_chosen_paired_folds": {
+    "none+none": {
+      "accuracy": {
+        "mean_diff": -0.0023,
+        "se": 0.0043,
+        "within_noise": true
+      },
+      "macro_f1": {
+        "mean_diff": -0.0041,
+        "se": 0.0043,
+        "within_noise": true
+      },
+      "ece": {
+        "mean_diff": 0.0174,
+        "se": 0.0112,
+        "within_noise": true
+      },
+      "brier": {
+        "mean_diff": 0.0183,
+        "se": 0.0037,
+        "within_noise": false
+      }
+    },
+    "none+temperature": {
+      "accuracy": {
+        "mean_diff": -0.0023,
+        "se": 0.0043,
+        "within_noise": true
+      },
+      "macro_f1": {
+        "mean_diff": -0.0041,
+        "se": 0.0043,
+        "within_noise": true
+      },
+      "ece": {
+        "mean_diff": -0.0023,
+        "se": 0.0015,
+        "within_noise": true
+      },
+      "brier": {
+        "mean_diff": 0.0052,
+        "se": 0.004,
+        "within_noise": true
+      }
+    },
+    "none+isotonic": {
+      "accuracy": {
+        "mean_diff": -0.004,
+        "se": 0.0027,
+        "within_noise": true
+      },
+      "macro_f1": {
+        "mean_diff": -0.0032,
+        "se": 0.0027,
+        "within_noise": true
+      },
+      "ece": {
+        "mean_diff": -0.0054,
+        "se": 0.0018,
+        "within_noise": false
+      },
+      "brier": {
+        "mean_diff": 0.004,
+        "se": 0.0025,
+        "within_noise": true
+      }
+    },
+    "balanced+none": {
+      "accuracy": {
+        "mean_diff": -0.006,
+        "se": 0.0103,
+        "within_noise": true
+      },
+      "macro_f1": {
+        "mean_diff": -0.0081,
+        "se": 0.0106,
+        "within_noise": true
+      },
+      "ece": {
+        "mean_diff": 0.0165,
+        "se": 0.0135,
+        "within_noise": true
+      },
+      "brier": {
+        "mean_diff": 0.0219,
+        "se": 0.0121,
+        "within_noise": true
+      }
+    },
+    "balanced+temperature": {
+      "accuracy": {
+        "mean_diff": -0.006,
+        "se": 0.0103,
+        "within_noise": true
+      },
+      "macro_f1": {
+        "mean_diff": -0.0081,
+        "se": 0.0106,
+        "within_noise": true
+      },
+      "ece": {
+        "mean_diff": -0.0093,
+        "se": 0.0052,
+        "within_noise": true
+      },
+      "brier": {
+        "mean_diff": 0.0091,
+        "se": 0.0095,
+        "within_noise": true
+      }
+    },
+    "balanced+sigmoid": {
+      "accuracy": {
+        "mean_diff": -0.0028,
+        "se": 0.0037,
+        "within_noise": true
+      },
+      "macro_f1": {
+        "mean_diff": -0.0026,
+        "se": 0.0034,
+        "within_noise": true
+      },
+      "ece": {
+        "mean_diff": -0.0082,
+        "se": 0.0049,
+        "within_noise": true
+      },
+      "brier": {
+        "mean_diff": 0.0017,
+        "se": 0.004,
+        "within_noise": true
+      }
+    },
+    "balanced+isotonic": {
+      "accuracy": {
+        "mean_diff": -0.0114,
+        "se": 0.0083,
+        "within_noise": true
+      },
+      "macro_f1": {
+        "mean_diff": -0.0101,
+        "se": 0.0072,
+        "within_noise": true
+      },
+      "ece": {
+        "mean_diff": -0.0038,
+        "se": 0.0087,
+        "within_noise": true
+      },
+      "brier": {
+        "mean_diff": 0.0037,
+        "se": 0.003,
+        "within_noise": true
+      }
+    }
+  },
+  "noise_rule": "per-fold paired difference; within noise if |mean| < 2 standard errors (5 folds)",
   "classes": [
     "fhss_fast",
     "fhss_slow",
@@ -17,7 +187,53 @@
       "accuracy": 0.8566,
       "macro_f1": 0.8622,
       "ece": 0.0719,
-      "brier": 0.229
+      "brier": 0.229,
+      "folds": {
+        "accuracy": {
+          "mean": 0.8565,
+          "std": 0.0333,
+          "per_fold": [
+            0.8665,
+            0.8896,
+            0.8009,
+            0.8689,
+            0.8567
+          ]
+        },
+        "macro_f1": {
+          "mean": 0.8604,
+          "std": 0.0273,
+          "per_fold": [
+            0.8687,
+            0.8934,
+            0.8196,
+            0.8688,
+            0.8513
+          ]
+        },
+        "ece": {
+          "mean": 0.0747,
+          "std": 0.0202,
+          "per_fold": [
+            0.0936,
+            0.0616,
+            0.0988,
+            0.0538,
+            0.0658
+          ]
+        },
+        "brier": {
+          "mean": 0.2292,
+          "std": 0.0584,
+          "per_fold": [
+            0.227,
+            0.1626,
+            0.321,
+            0.2017,
+            0.2336
+          ]
+        }
+      }
     },
     {
       "class_weight": "none",
@@ -25,7 +241,53 @@
       "accuracy": 0.8566,
       "macro_f1": 0.8622,
       "ece": 0.029,
-      "brier": 0.2159
+      "brier": 0.2159,
+      "folds": {
+        "accuracy": {
+          "mean": 0.8565,
+          "std": 0.0333,
+          "per_fold": [
+            0.8665,
+            0.8896,
+            0.8009,
+            0.8689,
+            0.8567
+          ]
+        },
+        "macro_f1": {
+          "mean": 0.8604,
+          "std": 0.0273,
+          "per_fold": [
+            0.8687,
+            0.8934,
+            0.8196,
+            0.8688,
+            0.8513
+          ]
+        },
+        "ece": {
+          "mean": 0.055,
+          "std": 0.0118,
+          "per_fold": [
+            0.0484,
+            0.0427,
+            0.0529,
+            0.0574,
+            0.0738
+          ]
+        },
+        "brier": {
+          "mean": 0.2161,
+          "std": 0.0565,
+          "per_fold": [
+            0.2019,
+            0.1475,
+            0.302,
+            0.199,
+            0.2299
+          ]
+        }
+      }
     },
     {
       "class_weight": "none",
@@ -33,7 +295,53 @@
       "accuracy": 0.8589,
       "macro_f1": 0.8647,
       "ece": 0.0198,
-      "brier": 0.2107
+      "brier": 0.2107,
+      "folds": {
+        "accuracy": {
+          "mean": 0.8588,
+          "std": 0.0388,
+          "per_fold": [
+            0.862,
+            0.89,
+            0.7919,
+            0.8795,
+            0.8705
+          ]
+        },
+        "macro_f1": {
+          "mean": 0.8644,
+          "std": 0.03,
+          "per_fold": [
+            0.8654,
+            0.8942,
+            0.8146,
+            0.8787,
+            0.8693
+          ]
+        },
+        "ece": {
+          "mean": 0.0573,
+          "std": 0.0098,
+          "per_fold": [
+            0.0537,
+            0.0456,
+            0.0535,
+            0.0628,
+            0.071
+          ]
+        },
+        "brier": {
+          "mean": 0.2109,
+          "std": 0.054,
+          "per_fold": [
+            0.1979,
+            0.1543,
+            0.2996,
+            0.1901,
+            0.2125
+          ]
+        }
+      }
     },
     {
       "class_weight": "none",
@@ -41,7 +349,53 @@
       "accuracy": 0.8548,
       "macro_f1": 0.8612,
       "ece": 0.0227,
-      "brier": 0.2147
+      "brier": 0.2147,
+      "folds": {
+        "accuracy": {
+          "mean": 0.8548,
+          "std": 0.0352,
+          "per_fold": [
+            0.8584,
+            0.8759,
+            0.7931,
+            0.8763,
+            0.8701
+          ]
+        },
+        "macro_f1": {
+          "mean": 0.8613,
+          "std": 0.0257,
+          "per_fold": [
+            0.8633,
+            0.8808,
+            0.8169,
+            0.876,
+            0.8694
+          ]
+        },
+        "ece": {
+          "mean": 0.0519,
+          "std": 0.0082,
+          "per_fold": [
+            0.0524,
+            0.0444,
+            0.0432,
+            0.0568,
+            0.0626
+          ]
+        },
+        "brier": {
+          "mean": 0.2148,
+          "std": 0.0542,
+          "per_fold": [
+            0.1985,
+            0.1605,
+            0.3058,
+            0.2005,
+            0.2089
+          ]
+        }
+      }
     },
     {
       "class_weight": "balanced",
@@ -49,7 +403,53 @@
       "accuracy": 0.853,
       "macro_f1": 0.859,
       "ece": 0.068,
-      "brier": 0.2326
+      "brier": 0.2326,
+      "folds": {
+        "accuracy": {
+          "mean": 0.8529,
+          "std": 0.0402,
+          "per_fold": [
+            0.8649,
+            0.9081,
+            0.8001,
+            0.8592,
+            0.832
+          ]
+        },
+        "macro_f1": {
+          "mean": 0.8564,
+          "std": 0.0374,
+          "per_fold": [
+            0.8676,
+            0.9113,
+            0.8175,
+            0.8597,
+            0.8258
+          ]
+        },
+        "ece": {
+          "mean": 0.0738,
+          "std": 0.0308,
+          "per_fold": [
+            0.0948,
+            0.0304,
+            0.1084,
+            0.0577,
+            0.0778
+          ]
+        },
+        "brier": {
+          "mean": 0.2328,
+          "std": 0.0721,
+          "per_fold": [
+            0.2259,
+            0.1323,
+            0.3288,
+            0.2124,
+            0.2647
+          ]
+        }
+      }
     },
     {
       "class_weight": "balanced",
@@ -57,7 +457,53 @@
       "accuracy": 0.853,
       "macro_f1": 0.859,
       "ece": 0.0247,
-      "brier": 0.2197
+      "brier": 0.2197,
+      "folds": {
+        "accuracy": {
+          "mean": 0.8529,
+          "std": 0.0402,
+          "per_fold": [
+            0.8649,
+            0.9081,
+            0.8001,
+            0.8592,
+            0.832
+          ]
+        },
+        "macro_f1": {
+          "mean": 0.8564,
+          "std": 0.0374,
+          "per_fold": [
+            0.8676,
+            0.9113,
+            0.8175,
+            0.8597,
+            0.8258
+          ]
+        },
+        "ece": {
+          "mean": 0.048,
+          "std": 0.0068,
+          "per_fold": [
+            0.0445,
+            0.0562,
+            0.0393,
+            0.0467,
+            0.0533
+          ]
+        },
+        "brier": {
+          "mean": 0.2199,
+          "std": 0.064,
+          "per_fold": [
+            0.203,
+            0.134,
+            0.3064,
+            0.2045,
+            0.2517
+          ]
+        }
+      }
     },
     {
       "class_weight": "balanced",
@@ -65,7 +511,53 @@
       "accuracy": 0.8561,
       "macro_f1": 0.8622,
       "ece": 0.0192,
-      "brier": 0.2124
+      "brier": 0.2124,
+      "folds": {
+        "accuracy": {
+          "mean": 0.856,
+          "std": 0.0376,
+          "per_fold": [
+            0.8637,
+            0.8956,
+            0.794,
+            0.8694,
+            0.8575
+          ]
+        },
+        "macro_f1": {
+          "mean": 0.8619,
+          "std": 0.0301,
+          "per_fold": [
+            0.8671,
+            0.8995,
+            0.8159,
+            0.8694,
+            0.8575
+          ]
+        },
+        "ece": {
+          "mean": 0.0491,
+          "std": 0.0078,
+          "per_fold": [
+            0.0528,
+            0.0526,
+            0.0352,
+            0.051,
+            0.0538
+          ]
+        },
+        "brier": {
+          "mean": 0.2126,
+          "std": 0.0588,
+          "per_fold": [
+            0.1979,
+            0.1424,
+            0.3032,
+            0.1943,
+            0.2251
+          ]
+        }
+      }
     },
     {
       "class_weight": "balanced",
@@ -73,7 +565,53 @@
       "accuracy": 0.8475,
       "macro_f1": 0.8549,
       "ece": 0.0252,
-      "brier": 0.2144
+      "brier": 0.2144,
+      "folds": {
+        "accuracy": {
+          "mean": 0.8474,
+          "std": 0.0355,
+          "per_fold": [
+            0.8571,
+            0.8912,
+            0.7972,
+            0.8616,
+            0.83
+          ]
+        },
+        "macro_f1": {
+          "mean": 0.8544,
+          "std": 0.0297,
+          "per_fold": [
+            0.8617,
+            0.8954,
+            0.8183,
+            0.8625,
+            0.8339
+          ]
+        },
+        "ece": {
+          "mean": 0.0535,
+          "std": 0.0103,
+          "per_fold": [
+            0.0507,
+            0.0708,
+            0.0536,
+            0.048,
+            0.0442
+          ]
+        },
+        "brier": {
+          "mean": 0.2145,
+          "std": 0.0554,
+          "per_fold": [
+            0.1953,
+            0.1516,
+            0.302,
+            0.2004,
+            0.2234
+          ]
+        }
+      }
     }
   ],
   "chosen": {
@@ -82,7 +620,53 @@
     "accuracy": 0.8589,
     "macro_f1": 0.8647,
     "ece": 0.0198,
-    "brier": 0.2107
+    "brier": 0.2107,
+    "folds": {
+      "accuracy": {
+        "mean": 0.8588,
+        "std": 0.0388,
+        "per_fold": [
+          0.862,
+          0.89,
+          0.7919,
+          0.8795,
+          0.8705
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.8644,
+        "std": 0.03,
+        "per_fold": [
+          0.8654,
+          0.8942,
+          0.8146,
+          0.8787,
+          0.8693
+        ]
+      },
+      "ece": {
+        "mean": 0.0573,
+        "std": 0.0098,
+        "per_fold": [
+          0.0537,
+          0.0456,
+          0.0535,
+          0.0628,
+          0.071
+        ]
+      },
+      "brier": {
+        "mean": 0.2109,
+        "std": 0.054,
+        "per_fold": [
+          0.1979,
+          0.1543,
+          0.2996,
+          0.1901,
+          0.2125
+        ]
+      }
+    }
   },
   "excluded": {
     "ambiguous": 1202
@@ -503,6 +1087,313 @@
     }
   },
   "dataset_hash": "595ab52938285a1ef93751ef1fb23f4aa4a87e29945dca1a48fa49f9abd3c540",
+  "cnn": {
+    "model": "small CNN on 32x64 spectrogram patches (ml/cnn.py), temperature-scaled",
+    "why_it_underperforms": "The CNN sees one burst's 32x64 spectrogram patch only, so it has none of the inter-burst timing (hop interval, duty cycle, channel count) that separates the overlapping hopper families, and ~12k training patches is little data for learning from pixels; the GBT gets those timing features directly.",
+    "epochs_per_fold": [
+      6,
+      7,
+      6,
+      7,
+      8
+    ],
+    "temperature_per_fold": [
+      1.129,
+      0.912,
+      0.714,
+      0.962,
+      1.128
+    ],
+    "cv": {
+      "accuracy": 0.7348,
+      "macro_f1": 0.7451,
+      "per_class": {
+        "fhss_fast": {
+          "precision": 0.6374,
+          "recall": 0.6588,
+          "f1": 0.6479,
+          "support": 3760
+        },
+        "fhss_slow": {
+          "precision": 0.6379,
+          "recall": 0.652,
+          "f1": 0.6448,
+          "support": 2945
+        },
+        "ofdm_video": {
+          "precision": 0.7919,
+          "recall": 0.8915,
+          "f1": 0.8388,
+          "support": 2728
+        },
+        "oven": {
+          "precision": 0.9458,
+          "recall": 0.7703,
+          "f1": 0.8491,
+          "support": 2878
+        }
+      },
+      "confusion": {
+        "classes": [
+          "fhss_fast",
+          "fhss_slow",
+          "ofdm_video",
+          "oven"
+        ],
+        "matrix": [
+          [
+            2477,
+            820,
+            445,
+            18
+          ],
+          [
+            962,
+            1920,
+            29,
+            34
+          ],
+          [
+            194,
+            27,
+            2432,
+            75
+          ],
+          [
+            253,
+            243,
+            165,
+            2217
+          ]
+        ]
+      },
+      "n": 12311,
+      "calibration": {
+        "ece_before": 0.0199,
+        "ece_after": 0.0322,
+        "brier_before": 0.3777,
+        "brier_after": 0.3837
+      },
+      "bootstrap": {
+        "accuracy_95ci": [
+          0.6845,
+          0.7899
+        ],
+        "macro_f1_95ci": [
+          0.694,
+          0.7942
+        ],
+        "resampled_unit": "session",
+        "n_boot": 1000
+      },
+      "accuracy_vs_true_snr_db": [
+        {
+          "lo": 0.0,
+          "hi": 5.0,
+          "n": 1901,
+          "accuracy": 0.6412
+        },
+        {
+          "lo": 5.0,
+          "hi": 10.0,
+          "n": 2737,
+          "accuracy": 0.7749
+        },
+        {
+          "lo": 10.0,
+          "hi": 15.0,
+          "n": 2337,
+          "accuracy": 0.7754
+        },
+        {
+          "lo": 15.0,
+          "hi": 20.0,
+          "n": 2565,
+          "accuracy": 0.7766
+        },
+        {
+          "lo": 20.0,
+          "hi": 25.0,
+          "n": 2771,
+          "accuracy": 0.6864
+        }
+      ],
+      "accuracy_by_scene_type": {
+        "multi": {
+          "n": 7752,
+          "accuracy": 0.6562
+        },
+        "single": {
+          "n": 4559,
+          "accuracy": 0.8684
+        }
+      },
+      "clutter": {
+        "count": 99,
+        "predicted_as": {
+          "fhss_fast": 27,
+          "fhss_slow": 52,
+          "ofdm_video": 20,
+          "oven": 0
+        },
+        "mean_confidence": 0.7933,
+        "note": "families only were trained; open-set rejection is evaluated separately"
+      },
+      "contact_level": {
+        "after_1": {
+          "contacts": 613,
+          "accuracy": 0.5808,
+          "per_class": {
+            "fhss_fast": {
+              "contacts": 148,
+              "accuracy": 0.5203
+            },
+            "fhss_slow": {
+              "contacts": 126,
+              "accuracy": 0.5714
+            },
+            "ofdm_video": {
+              "contacts": 140,
+              "accuracy": 0.7786
+            },
+            "oven": {
+              "contacts": 199,
+              "accuracy": 0.4925
+            }
+          }
+        },
+        "after_5": {
+          "contacts": 257,
+          "accuracy": 0.7276,
+          "per_class": {
+            "fhss_fast": {
+              "contacts": 71,
+              "accuracy": 0.662
+            },
+            "fhss_slow": {
+              "contacts": 70,
+              "accuracy": 0.6286
+            },
+            "ofdm_video": {
+              "contacts": 52,
+              "accuracy": 0.9231
+            },
+            "oven": {
+              "contacts": 64,
+              "accuracy": 0.75
+            }
+          }
+        },
+        "after_20": {
+          "contacts": 177,
+          "accuracy": 0.7627,
+          "per_class": {
+            "fhss_fast": {
+              "contacts": 50,
+              "accuracy": 0.64
+            },
+            "fhss_slow": {
+              "contacts": 52,
+              "accuracy": 0.6346
+            },
+            "ofdm_video": {
+              "contacts": 34,
+              "accuracy": 1.0
+            },
+            "oven": {
+              "contacts": 41,
+              "accuracy": 0.878
+            }
+          }
+        },
+        "note": "contacts = live tracker output; only bursts present in the (per-session capped) table are used"
+      }
+    },
+    "folds": {
+      "accuracy": {
+        "mean": 0.7349,
+        "std": 0.0761,
+        "per_fold": [
+          0.7696,
+          0.6624,
+          0.6434,
+          0.801,
+          0.7979
+        ]
+      },
+      "macro_f1": {
+        "mean": 0.7431,
+        "std": 0.0706,
+        "per_fold": [
+          0.7639,
+          0.6613,
+          0.6757,
+          0.8082,
+          0.8065
+        ]
+      },
+      "ece": {
+        "mean": 0.0803,
+        "std": 0.0289,
+        "per_fold": [
+          0.0614,
+          0.0764,
+          0.1288,
+          0.0556,
+          0.0793
+        ]
+      },
+      "brier": {
+        "mean": 0.3836,
+        "std": 0.0715,
+        "per_fold": [
+          0.3591,
+          0.4377,
+          0.4783,
+          0.3107,
+          0.3323
+        ]
+      }
+    },
+    "vs_chosen_paired_folds": {
+      "accuracy": {
+        "mean_diff": -0.1239,
+        "se": 0.0292,
+        "within_noise": false
+      },
+      "macro_f1": {
+        "mean_diff": -0.1213,
+        "se": 0.031,
+        "within_noise": false
+      },
+      "ece": {
+        "mean_diff": 0.023,
+        "se": 0.0144,
+        "within_noise": true
+      },
+      "brier": {
+        "mean_diff": 0.1728,
+        "se": 0.0299,
+        "within_noise": false
+      }
+    }
+  },
+  "gbt_vs_cnn_cv": {
+    "gbt": {
+      "accuracy": 0.8589,
+      "macro_f1": 0.8647,
+      "ece": 0.0198,
+      "brier": 0.2107,
+      "contacts_after_20": 0.9209
+    },
+    "cnn": {
+      "accuracy": 0.7348,
+      "macro_f1": 0.7451,
+      "ece": 0.0322,
+      "brier": 0.3837,
+      "contacts_after_20": 0.7627
+    }
+  },
   "test": {
     "split": "frozen_test",
     "gbt": {
@@ -844,6 +1735,7 @@
       "note": "contacts = live tracker output; only bursts present in the (per-session capped) table are used"
     }
   },
+  "test_previous_note": "frozen test NOT re-scored in this run; 'test' is the last logged scoring (see test_evaluations)",
   "test_evaluations": [
     {
       "timestamp": "2026-11-29T18:12:31+05:30",
@@ -866,7 +1758,7 @@
       }
     }
   ],
-  "command": "python -m magnull.eval.train_classifier --table data\\ml\\sim_v1.npz --score-test --reason \"variant fixed on CV (no weights + sigmoid); dataset v2 relabel; families-only training\"",
-  "git_commit": "675e0104af0ceb9f89f1ccaa0bc11c27a9dd5c60",
-  "seconds": 80.4
+  "command": "python -m magnull.eval.train_classifier --table data\\ml\\sim_v1.npz",
+  "git_commit": "02dcfe785d0cb07d8a61679ffb020b9fbe173bc6",
+  "seconds": 277.3
 }
