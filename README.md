@@ -276,6 +276,24 @@ Confusion matrix (rows = true, columns = predicted):
 
 The main error is fast vs slow hoppers, whose parameter ranges overlap by design.
 
+- **Fast vs slow hoppers (403 and 609 swaps):** a single burst of either
+  family looks the same: GFSK, a similar bandwidth, a similar duration. What
+  separates them is timing *between* bursts (hop interval, duty cycle, channel
+  count), and that lives only in the context features built from neighbouring
+  detections. Where those neighbours are missing, the hop interval falls in the
+  overlap range (5–6 ms), or a co-channel emitter breaks the sequence, the two
+  look identical.
+- **Oven → fast hopper (292):** an oven on-period is one carrier sweeping. When
+  the detector cuts it into shorter pieces, each piece is narrow and short and
+  appears at a different frequency from the last: locally, that is what a hop
+  sequence looks like. This is the likely explanation, not a verified one.
+- **Fold 3 scores ~0.79 for every model.** It holds the most hopper bursts (66 %
+  vs 50–54 % in the other folds) and has the lowest median true SNR (10.8 dB).
+  Class mix alone predicts 0.844, explaining only 0.015 of its drop. The other
+  0.052 is consistent with the lower SNR but not proven
+  ([docs/results/p8_fold_analysis.json](docs/results/p8_fold_analysis.json),
+  `python -m magnull.eval.fold_analysis`).
+
 - **Against the existing rules** (coarse task hopper / wideband / swept / other):
   GBT 0.941 vs rule-based `waveform_type` 0.749.
 - **Single- vs multi-emitter sessions:** 0.920 vs 0.823.

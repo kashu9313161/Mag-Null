@@ -1,0 +1,99 @@
+{
+  "folds": [
+    {
+      "fold": 1,
+      "sessions": 15,
+      "rows": 2457,
+      "multi_row_share": 0.615,
+      "hopper_share": 0.503,
+      "class_mix": {
+        "fhss_fast": 838,
+        "fhss_slow": 399,
+        "ofdm_video": 360,
+        "oven": 860
+      },
+      "true_snr_median_db": 11.12,
+      "true_snr_below_5db_share": 0.14,
+      "measured_accuracy": 0.862,
+      "class_mix_expected_accuracy": 0.8578,
+      "unexplained_gap": 0.0042
+    },
+    {
+      "fold": 2,
+      "sessions": 15,
+      "rows": 2482,
+      "multi_row_share": 0.705,
+      "hopper_share": 0.51,
+      "class_mix": {
+        "fhss_fast": 600,
+        "fhss_slow": 665,
+        "ofdm_video": 541,
+        "oven": 676
+      },
+      "true_snr_median_db": 12.88,
+      "true_snr_below_5db_share": 0.227,
+      "measured_accuracy": 0.89,
+      "class_mix_expected_accuracy": 0.8551,
+      "unexplained_gap": 0.0349
+    },
+    {
+      "fold": 3,
+      "sessions": 16,
+      "rows": 2451,
+      "multi_row_share": 0.613,
+      "hopper_share": 0.656,
+      "class_mix": {
+        "fhss_fast": 753,
+        "fhss_slow": 855,
+        "ofdm_video": 413,
+        "oven": 430
+      },
+      "true_snr_median_db": 10.79,
+      "true_snr_below_5db_share": 0.241,
+      "measured_accuracy": 0.7919,
+      "class_mix_expected_accuracy": 0.8441,
+      "unexplained_gap": -0.0522
+    },
+    {
+      "fold": 4,
+      "sessions": 15,
+      "rows": 2457,
+      "multi_row_share": 0.615,
+      "hopper_share": 0.514,
+      "class_mix": {
+        "fhss_fast": 826,
+        "fhss_slow": 437,
+        "ofdm_video": 631,
+        "oven": 563
+      },
+      "true_snr_median_db": 16.61,
+      "true_snr_below_5db_share": 0.098,
+      "measured_accuracy": 0.8795,
+      "class_mix_expected_accuracy": 0.8683,
+      "unexplained_gap": 0.0112
+    },
+    {
+      "fold": 5,
+      "sessions": 15,
+      "rows": 2464,
+      "multi_row_share": 0.598,
+      "hopper_share": 0.541,
+      "class_mix": {
+        "fhss_fast": 743,
+        "fhss_slow": 589,
+        "ofdm_video": 783,
+        "oven": 349
+      },
+      "true_snr_median_db": 12.09,
+      "true_snr_below_5db_share": 0.066,
+      "measured_accuracy": 0.8705,
+      "class_mix_expected_accuracy": 0.8692,
+      "unexplained_gap": 0.0013
+    }
+  ],
+  "lowest_fold": 3,
+  "finding": "Fold 3 has the highest hopper share (66% vs 50%-54%) and the lowest median true SNR (10.79 dB). Class mix alone predicts 0.844, so it explains 0.015 of the drop; the remaining 0.052 is consistent with its lower SNR but is NOT proven by this analysis (it needs per-session predictions).",
+  "command": "python -m magnull.eval.fold_analysis",
+  "git_commit": "e041af22c58cb12a6467806565b93ca44de29cd4",
+  "dataset_hash": "595ab52938285a1ef93751ef1fb23f4aa4a87e29945dca1a48fa49f9abd3c540"
+}
