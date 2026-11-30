@@ -57,3 +57,12 @@ def test_cnn_runs_on_the_same_grouped_folds(tmp_path):
     assert c["n"] == res["cv"]["gbt"]["n"]                     # same rows as the GBT
     assert set(res["gbt_vs_cnn_cv"]) == {"gbt", "cnn"}
     assert len(res["cnn"]["epochs_per_fold"]) == 3
+
+
+def test_a_nan_patch_does_not_poison_training():
+    x, y = stripes(200, 3)
+    xv, yv = stripes(60, 4)
+    x[0] = np.nan                                         # one fully NaN patch, as seen once
+    xv[0] = np.nan
+    m = cnn.PatchCNN(2, seed=0, max_epochs=3).fit(x, y, xv, yv)
+    assert np.all(np.isfinite(m.predict_logits(xv)))

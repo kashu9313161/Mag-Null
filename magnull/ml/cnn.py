@@ -45,7 +45,9 @@ def build_net(n_classes: int):
 
 
 def _tensor(patches: np.ndarray):
-    return torch.from_numpy(np.asarray(patches, dtype=np.float32)[:, None] * PATCH_SCALE)
+    # A non-finite patch value would turn every loss into NaN; treat it as noise level (0 dB).
+    x = np.nan_to_num(np.asarray(patches, dtype=np.float32), nan=0.0, posinf=40.0, neginf=-10.0)
+    return torch.from_numpy(x[:, None] * PATCH_SCALE)
 
 
 class PatchCNN:
@@ -66,7 +68,8 @@ class PatchCNN:
         loss_fn = nn.CrossEntropyLoss()
         xt, yt = _tensor(patches), torch.from_numpy(np.asarray(y, dtype=np.int64))
         xv, yv = _tensor(val_patches), torch.from_numpy(np.asarray(val_y, dtype=np.int64))
-        best, best_state, waited = np.inf, None, 0
+        best, waited = np.inf, 0
+        best_state = {k: t.clone() for k, t in self.net.state_dict().items()}
         for epoch in range(self.max_epochs):
             self.net.train()
             order = rng.permutation(len(yt))
@@ -79,6 +82,8 @@ class PatchCNN:
             with torch.no_grad():
                 v = float(loss_fn(self.net(xv), yv))
             self.epochs_run = epoch + 1
+            if not np.isfinite(v):
+                raise FloatingPointError(f"validation loss is {v} at epoch {epoch + 1}")
             if v < best - 1e-4:
                 best, waited = v, 0
                 best_state = {k: t.clone() for k, t in self.net.state_dict().items()}

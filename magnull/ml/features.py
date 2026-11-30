@@ -81,6 +81,7 @@ def spectrogram_patch(block: SpectrogramBlock, burst: Burst,
     wr, wc = (ri - r0)[:, None], (ci - c0)[None, :]
     patch = ((1 - wr) * (1 - wc) * rel[np.ix_(r0, c0)] + (1 - wr) * wc * rel[np.ix_(r0, c1)]
              + wr * (1 - wc) * rel[np.ix_(r1, c0)] + wr * wc * rel[np.ix_(r1, c1)])
+    patch = np.nan_to_num(patch, nan=0.0, posinf=PATCH_CLIP_DB[1], neginf=PATCH_CLIP_DB[0])
     return np.clip(patch, *PATCH_CLIP_DB).astype(np.float32)
 
 
