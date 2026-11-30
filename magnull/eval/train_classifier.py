@@ -37,9 +37,10 @@ import numpy as np
 
 from magnull.eval.datasets import AMBIGUOUS, CLUTTER, load
 from magnull.eval.metrics import accuracy_by_bins, accuracy_by_group, report
-from magnull.ml.calibration import CALIBRATORS, brier, ece
+from magnull.ml import cnn
+from magnull.ml.calibration import CALIBRATORS, apply_temperature, brier, ece, fit_temperature, softmax
 from magnull.ml.models import COARSE, make_gbt, rule_baseline
-from magnull.ml.splits import check_disjoint, group_kfold
+from magnull.ml.splits import check_disjoint, group_holdout, group_kfold
 
 SNR_EDGES = np.arange(0, 30, 5.0)        # 0-5, ..., 20-25 dB (true in-band SNR)
 N_FOLDS, N_INNER = 5, 3
@@ -160,7 +161,47 @@ def clutter_report(probs, classes) -> dict:
                 note="families only were trained; open-set rejection is evaluated separately")
 
 
-def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False) -> dict:
+def cnn_cv(t, folds, cv_fam, fam, clutter, classes, groups) -> dict:
+    """Same outer grouped folds as the GBT. Inside each training fold, 25 % of its
+    sessions are held out for early stopping AND temperature scaling (logits ->
+    calibrated probabilities); the outer test fold is never seen."""
+    lab, patches = t["label"], t["patches"]
+    raw = np.zeros((len(lab), len(classes)))
+    cal = np.zeros_like(raw)
+    epochs, temps = [], []
+    for k, (tr, te) in enumerate(folds):
+        tr = cv_fam[tr]
+        te_rows = np.flatnonzero(np.isin(groups, list(set(groups[cv_fam[te]]))) & (fam | clutter))
+        fit, val = group_holdout(groups, tr, frac=0.25, seed=k)
+        yi = lambda idx: np.array([classes.index(c) for c in lab[idx]])
+        model = cnn.PatchCNN(len(classes), seed=k).fit(patches[fit], yi(fit), patches[val], yi(val))
+        temp = fit_temperature(model.predict_logits(patches[val]), yi(val))
+        logits = model.predict_logits(patches[te_rows])
+        raw[te_rows], cal[te_rows] = softmax(logits), apply_temperature(logits, temp)
+        epochs.append(model.epochs_run)
+        temps.append(round(temp, 3))
+    y = lab[cv_fam]
+    pred = np.array(classes)[cal[cv_fam].argmax(1)]
+    yi_cv = np.array([classes.index(c) for c in y])
+    clutter_cv = np.intersect1d(np.flatnonzero(t["split"] == "cv"), np.flatnonzero(clutter))
+    return dict(
+        model="small CNN on 32x64 spectrogram patches (ml/cnn.py), temperature-scaled",
+        epochs_per_fold=epochs, temperature_per_fold=temps,
+        cv=dict(report(y, pred, classes),
+                calibration=dict(ece_before=round(ece(raw[cv_fam], yi_cv), 4),
+                                 ece_after=round(ece(cal[cv_fam], yi_cv), 4),
+                                 brier_before=round(brier(raw[cv_fam], yi_cv), 4),
+                                 brier_after=round(brier(cal[cv_fam], yi_cv), 4)),
+                bootstrap=bootstrap_ci(y, pred, groups[cv_fam], classes),
+                accuracy_vs_true_snr_db=accuracy_by_bins(y, pred, t["true_snr_db"][cv_fam], SNR_EDGES),
+                accuracy_by_scene_type=accuracy_by_group(y, pred, t["scene_type"][cv_fam]),
+                clutter=clutter_report(cal[clutter_cv], classes),
+                contact_level=contact_level(cal[cv_fam], y, t["contact_id"][cv_fam],
+                                            t["start_s"][cv_fam], classes)))
+
+
+def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False,
+             with_cnn: bool = False) -> dict:
     t = load(table)
     lab = t["label"]
     fam = (lab != AMBIGUOUS) & (lab != CLUTTER)
@@ -217,6 +258,16 @@ def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False) -> d
                mix=dict(cv=mix(t, cv_fam), test=mix(t, np.intersect1d(test_all, np.flatnonzero(fam)))),
                cv=cv, dataset_hash=str(t["dataset_hash"]))
 
+    if with_cnn:
+        res["cnn"] = cnn_cv(t, folds, cv_fam, fam, clutter, classes, groups)
+        g, c = res["cv"]["gbt"], res["cnn"]["cv"]
+        res["gbt_vs_cnn_cv"] = {name: dict(accuracy=b["accuracy"], macro_f1=b["macro_f1"],
+                                           ece=b["calibration"]["ece_after"],
+                                           brier=b["calibration"]["brier_after"],
+                                           contacts_after_20=b["contact_level"]["after_20"]["accuracy"])
+                                for name, b in (("gbt", {**g, "contact_level": res["cv"]["contact_level"]}),
+                                                ("cnn", c))}
+
     if score_test:
         test_fam = np.intersect1d(test_all, np.flatnonzero(fam))
         model, cals = cross_fitted(X, lab, groups, cv_fam, classes, w_ch, seed=99)
@@ -241,6 +292,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", default="docs/results/p8_classification.json", type=Path)
     ap.add_argument("--score-test", action="store_true", help="score the frozen test set (logged)")
     ap.add_argument("--reason", default="", help="required with --score-test")
+    ap.add_argument("--cnn", action="store_true", help='also train the CNN (needs pip install -e ".[cnn]")')
     args = ap.parse_args(argv)
     if args.score_test and not args.reason.strip():
         ap.error("--score-test needs --reason: every look at the frozen test set is logged")
@@ -257,13 +309,17 @@ def main(argv: list[str] | None = None) -> int:
                         reason="commit 5: first GBT baseline, scored before the test-set lock "
                                "(results superseded)"))
     t0 = time.time()
-    res = evaluate(args.table, score_test=args.score_test)
+    if args.cnn and not cnn.available():
+        ap.error('--cnn needs torch: pip install -e ".[cnn]"')
+    res = evaluate(args.table, score_test=args.score_test, with_cnn=args.cnn)
     if args.score_test:
         log.append(dict(timestamp=datetime.now(timezone.utc).isoformat(timespec="seconds"),
                         git_commit=_git(), reason=args.reason, dataset_hash=res["dataset_hash"],
                         chosen=res["chosen"]))
-    elif "test" in previous:
-        res["test_previous_note"] = "frozen test not re-scored in this run; see test_evaluations"
+    elif "test" in previous:                    # keep the last logged test result, unchanged
+        res["test"] = previous["test"]
+        res["test_previous_note"] = ("frozen test NOT re-scored in this run; 'test' is the last "
+                                     "logged scoring (see test_evaluations)")
     cmd = f"python -m magnull.eval.train_classifier --table {args.table}"
     if args.score_test:
         cmd += f' --score-test --reason "{args.reason}"'
@@ -271,6 +327,8 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print("chosen:", res["chosen"])
+    if "gbt_vs_cnn_cv" in res:
+        print("GBT vs CNN (CV):", json.dumps(res["gbt_vs_cnn_cv"]))
     for v in res["variants_cv"]:
         print(" ", v)
     return 0
