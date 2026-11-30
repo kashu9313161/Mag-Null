@@ -68,8 +68,8 @@ def proba(model, X, classes) -> np.ndarray:
     return out
 
 
-def cross_fitted(X, y, groups, idx, classes, balanced, seed):
-    """(final model fitted on idx, {calibrator name: fitted calibrator}).
+def cross_fitted(X, y, groups, idx, classes, balanced, seed, return_oof=False):
+    """(final model fitted on idx, {calibrator name: fitted calibrator}[, inner OOF probs]).
     Calibrators are fitted on grouped inner out-of-fold probabilities of idx."""
     oof = np.zeros((len(idx), len(classes)))
     for k, (a, b) in enumerate(group_kfold(groups[idx], n_splits=N_INNER, seed=seed)):
@@ -77,7 +77,8 @@ def cross_fitted(X, y, groups, idx, classes, balanced, seed):
         oof[b] = proba(m, X[idx[b]], classes)
     yi = np.array([classes.index(c) for c in y[idx]])
     cals = {name: cls().fit(oof, yi) for name, cls in CALIBRATORS.items()}
-    return make_gbt(seed, balanced).fit(X[idx], y[idx]), cals
+    final = make_gbt(seed, balanced).fit(X[idx], y[idx])
+    return (final, cals, oof) if return_oof else (final, cals)
 
 
 def macro_f1(y, pred, classes) -> float:
