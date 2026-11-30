@@ -6,7 +6,7 @@ import { RiskPanel, WorkflowPanel } from "./OpsPanels";
 // Operator-facing wording for fields the pipeline cannot fill yet. The backend's
 // own reason is kept as the tooltip.
 const UNAVAILABLE_TEXT: Record<string, string> = {
-  classification: "needs ML — P8",
+  classification: "sim-trained model (P8): offline evaluation only, not applied to live RF",
   location: "needs multi-sensor geolocation — P9",
   risk: "needs risk scoring — P7",
   operator: "needs operator workflow — P7",
@@ -55,7 +55,7 @@ export const Inspector = memo(function Inspector({ contact: c, active, tuned, ev
         <dt>Waveform</dt>
         <dd>{c.waveform_type.replace("_", " ")} <span className="muted">— {c.waveform_reason}</span></dd>
         <dt>Confidence</dt>
-        <dd className="muted" title="classification">needs ML — P8</dd>
+        <dd className="muted" title="Only a sim-trained classifier exists (simulated waveform families); it is not run on live RF">not available — sim-trained model, offline only</dd>
         <dt>First / last heard</dt>
         <dd>{c.first_heard_s.toFixed(3)} s / {c.last_heard_s.toFixed(3)} s</dd>
         <dt>Bursts</dt>

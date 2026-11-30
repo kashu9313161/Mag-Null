@@ -161,6 +161,57 @@ def clutter_report(probs, classes) -> dict:
                 note="families only were trained; open-set rejection is evaluated separately")
 
 
+TRAINING_DATA = dict(
+    source="simulator only (magnull.eval.datasets, dataset version in dataset_hash)",
+    label="sim-trained",
+    classes=["fhss_fast", "fhss_slow", "ofdm_video", "oven"],
+    class_meaning="ILLUSTRATIVE simulated waveform families with overlapping parameter ranges; "
+                  "not drone models and not real protocols",
+    not_trained_on="any real RF recording; clutter (false detections) and ambiguous bursts are "
+                   "excluded from training",
+    validity="numbers describe performance on the simulator's families only; real-RF performance "
+             "is unmeasured until phase 8b (DroneDetect)")
+
+CNN_NOTE = ("The CNN sees one burst's 32x64 spectrogram patch only, so it has none of the "
+            "inter-burst timing (hop interval, duty cycle, channel count) that separates the "
+            "overlapping hopper families, and ~12k training patches is little data for learning "
+            "from pixels; the GBT gets those timing features directly.")
+
+
+def fold_stats(per_fold: list[dict]) -> dict:
+    """Mean and standard deviation over outer folds for each metric."""
+    out = {}
+    for m in per_fold[0]:
+        v = np.array([f[m] for f in per_fold], dtype=float)
+        out[m] = dict(mean=round(float(v.mean()), 4), std=round(float(v.std(ddof=1)), 4),
+                      per_fold=[round(float(x), 4) for x in v])
+    return out
+
+
+def fold_metrics(probs, lab, rows_by_fold, classes) -> list[dict]:
+    """Accuracy / macro-F1 / ECE / Brier on each outer fold's family rows."""
+    out = []
+    for rows in rows_by_fold:
+        p, y = probs[rows], lab[rows]
+        yi = np.array([classes.index(c) for c in y])
+        pred = np.array(classes)[p.argmax(1)]
+        out.append(dict(accuracy=float(np.mean(pred == y)), macro_f1=macro_f1(y, pred, classes),
+                        ece=ece(p, yi), brier=brier(p, yi)))
+    return out
+
+
+def paired_vs(chosen: list[dict], other: list[dict]) -> dict:
+    """Per-fold paired difference (other - chosen). 'within_noise' when the mean
+    difference is smaller than 2 standard errors of the per-fold differences."""
+    out = {}
+    for m in chosen[0]:
+        d = np.array([o[m] - c[m] for o, c in zip(other, chosen)])
+        se = d.std(ddof=1) / np.sqrt(len(d))
+        out[m] = dict(mean_diff=round(float(d.mean()), 4), se=round(float(se), 4),
+                      within_noise=bool(abs(d.mean()) < 2 * se))
+    return out
+
+
 def cnn_cv(t, folds, cv_fam, fam, clutter, classes, groups) -> dict:
     """Same outer grouped folds as the GBT. Inside each training fold, 25 % of its
     sessions are held out for early stopping AND temperature scaling (logits ->
@@ -168,7 +219,7 @@ def cnn_cv(t, folds, cv_fam, fam, clutter, classes, groups) -> dict:
     lab, patches = t["label"], t["patches"]
     raw = np.zeros((len(lab), len(classes)))
     cal = np.zeros_like(raw)
-    epochs, temps = [], []
+    epochs, temps, fold_rows = [], [], []
     for k, (tr, te) in enumerate(folds):
         tr = cv_fam[tr]
         te_rows = np.flatnonzero(np.isin(groups, list(set(groups[cv_fam[te]]))) & (fam | clutter))
@@ -179,6 +230,7 @@ def cnn_cv(t, folds, cv_fam, fam, clutter, classes, groups) -> dict:
         logits = model.predict_logits(patches[te_rows])
         raw[te_rows], cal[te_rows] = softmax(logits), apply_temperature(logits, temp)
         epochs.append(model.epochs_run)
+        fold_rows.append(cv_fam[te])
         temps.append(round(temp, 3))
     y = lab[cv_fam]
     pred = np.array(classes)[cal[cv_fam].argmax(1)]
@@ -186,6 +238,8 @@ def cnn_cv(t, folds, cv_fam, fam, clutter, classes, groups) -> dict:
     clutter_cv = np.intersect1d(np.flatnonzero(t["split"] == "cv"), np.flatnonzero(clutter))
     return dict(
         model="small CNN on 32x64 spectrogram patches (ml/cnn.py), temperature-scaled",
+        why_it_underperforms=CNN_NOTE,
+        per_fold=fold_metrics(cal, lab, fold_rows, classes),
         epochs_per_fold=epochs, temperature_per_fold=temps,
         cv=dict(report(y, pred, classes),
                 calibration=dict(ece_before=round(ece(raw[cv_fam], yi_cv), 4),
@@ -229,6 +283,8 @@ def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False,
                 oof[(w, c)][te_rows] = cal.transform(raw)
 
     yi = np.array([classes.index(c) for c in lab[cv_fam]])
+    rows_by_fold = [cv_fam[te] for _, te in folds]
+    per_fold_v = {v: fold_metrics(oof[v], lab, rows_by_fold, classes) for v in variants}
     table_v = []
     for w, c in variants:
         p = oof[(w, c)][cv_fam]
@@ -236,7 +292,8 @@ def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False,
         table_v.append(dict(class_weight="balanced" if w else "none", calibrator=c,
                             accuracy=round(float(np.mean(pred == lab[cv_fam])), 4),
                             macro_f1=macro_f1(lab[cv_fam], pred, classes),
-                            ece=round(ece(p, yi), 4), brier=round(brier(p, yi), 4)))
+                            ece=round(ece(p, yi), 4), brier=round(brier(p, yi), 4),
+                            folds=fold_stats(per_fold_v[(w, c)])))
     best_f1 = max(v["macro_f1"] for v in table_v)
     chosen = min((v for v in table_v if v["macro_f1"] >= best_f1 - F1_TOLERANCE), key=lambda v: v["brier"])
     w_ch, c_ch = chosen["class_weight"] == "balanced", chosen["calibrator"]
@@ -249,7 +306,12 @@ def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False,
     cv["contact_level"] = contact_level(p_cv[cv_fam], lab[cv_fam], t["contact_id"][cv_fam],
                                         t["start_s"][cv_fam], classes)
 
+    chosen_key = (w_ch, c_ch)
+    noise = {f"{'balanced' if w else 'none'}+{c}": paired_vs(per_fold_v[chosen_key], per_fold_v[(w, c)])
+             for w, c in variants if (w, c) != chosen_key}
     res = dict(model="gradient-boosted trees (HistGradientBoostingClassifier)", label="sim-trained",
+               training_data=TRAINING_DATA, variants_vs_chosen_paired_folds=noise,
+               noise_rule="per-fold paired difference; within noise if |mean| < 2 standard errors (5 folds)",
                classes=classes, n_folds=n_folds, inner_folds_for_calibration=N_INNER,
                selection_rule=f"lowest CV Brier among variants within {F1_TOLERANCE} of best CV macro-F1",
                variants_cv=table_v, chosen=chosen,
@@ -260,6 +322,8 @@ def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False,
 
     if with_cnn:
         res["cnn"] = cnn_cv(t, folds, cv_fam, fam, clutter, classes, groups)
+        res["cnn"]["folds"] = fold_stats(res["cnn"]["per_fold"])
+        res["cnn"]["vs_chosen_paired_folds"] = paired_vs(per_fold_v[chosen_key], res["cnn"].pop("per_fold"))
         g, c = res["cv"]["gbt"], res["cnn"]["cv"]
         res["gbt_vs_cnn_cv"] = {name: dict(accuracy=b["accuracy"], macro_f1=b["macro_f1"],
                                            ece=b["calibration"]["ece_after"],

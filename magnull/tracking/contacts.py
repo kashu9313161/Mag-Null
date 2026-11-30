@@ -432,7 +432,7 @@ class Tracker:
             rf=rf_evidence(bursts, now_s), hop_profile=prof,
             classification=None, location=None, risk=None, operator=None,
             unavailable={
-                "classification": "needs ML classifier (P8)",
+                "classification": "sim-trained classifier (P8) evaluated offline only, on simulated families; not applied to live RF",
                 "location": "needs multi-sensor geolocation (P9); one receiver cannot locate",
                 "risk": "risk scoring arrives in P7",
                 "operator": "operator workflow arrives in P7",
