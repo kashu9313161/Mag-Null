@@ -40,12 +40,14 @@ which one.
 | 1:30–1:45 | In the **Inspector**, show **Risk** and **Not available**, then click **Acknowledge** under **Workflow**. | "Risk is a transparent weighted sum, with every term shown. Fields a passive single sensor cannot know, like position, are shown as not available, with the reason. Every operator action is logged." |
 | 1:45–2:00 | Turn on **Evaluation overlay (simulator only)**; show the map with the India border and the illustrative zones. | "For evaluation only, simulator truth can be overlaid, clearly labelled as not geolocation. The classifier is sim-trained and honestly fails on real RF, which is documented in the model card. Next: real labelled data, then multi-sensor geolocation." |
 
-## Screenshots for the README
+## Screenshot for the README
 
-Take these during the same run and save them under `docs/images/` with these exact names:
+`docs/images/console.png` was captured from the seeded demo with headless Edge,
+while `python -m scripts.demo` was running:
 
-1. `console-contact.png`: the Console page with a hopper contact selected, rail and inspector visible.
-2. `hop-views.png`: the "Selected contact — RF views" panel (hop pattern, channel occupancy, hop interval).
-3. `india-map.png`: the map with the India border and the illustrative zones (inspector collapsed is fine).
+```powershell
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --headless=new --user-data-dir="$env:TEMP\edge-shot" --use-angle=swiftshader --enable-unsafe-swiftshader --hide-scrollbars --window-size=1600,900 --virtual-time-budget=20000 --screenshot="$PWD\docs\images\console.png" http://localhost:5173/
+```
 
-Keep each under about 500 KB: PNG, cropped to the panel.
+Headless mode does not paint the spectrum and waterfall canvases. A manual
+screenshot after about 30 s of running shows them. Keep it under about 500 KB.

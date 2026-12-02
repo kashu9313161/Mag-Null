@@ -13,11 +13,9 @@ pipeline; simulator truth is shown only in a clearly labelled evaluation
 overlay. It runs on a simulator, on a public real drone recording, or on an
 RTL-SDR.
 
-![Console with a contact selected](docs/images/console-contact.png)
+![MAG_NULL console: contacts rail, map of India, and the inspector with a hopper contact's RF evidence, hop profile and risk terms](docs/images/console.png)
 
-| Hop views for the selected contact | Map: India border, illustrative zones |
-|---|---|
-| ![Hop pattern, channel occupancy, hop interval](docs/images/hop-views.png) | ![India map](docs/images/india-map.png) |
+*The seeded demo scene (`python -m scripts.demo`): 8 contacts measured from simulated RF. The selected hopper shows a 3.02 ms hop interval on 12 channels, measured rather than labelled. Captured headless with Edge.*
 
 ## Architecture
 
@@ -55,21 +53,42 @@ column says which file and which command.
 | **Contacts** (simulated) | Association purity and completeness **≥ 0.95** at 10 dB; hop interval within 5 % of truth; 0 confirmed contacts in 60 s of noise | Pass/fail tests against simulator truth, `tests/test_tracking.py` |
 | **Real drone recording** (Tampere, Parrot Mambo, 120 MS/s, 1 s) | Spurious-contact clean-up (P5.6): bursts **884 → 538**, contacts **35 → 27** | Same pipeline as live RF, streamed from disk. [`p5_5_tampere_mambo.md`](docs/results/p5_5_tampere_mambo.md), `python -m scripts.analyse_recording` |
 | | Strongest contact (C-0002 before the clean-up, C-0001 after): 7.47 ms hop interval, 35 channels on the 2402 + 2k MHz grid, 1055 kHz wide. **Consistent with** Bluetooth LE timing and channels; no protocol is claimed | Measured values compared with the Bluetooth Core Spec v5.4 sections cited in the same file |
-| **ML** (sim-trained, 4 illustrative families) | Grouped 5-fold CV accuracy **0.859 ± 0.039**, macro-F1 0.864 ± 0.030 | Splits by session, never by segment; GBT with cross-fitted sigmoid calibration, chosen on CV only. [`p8_classification.json`](docs/results/p8_classification.json), `python -m magnull.eval.train_classifier` |
-| | Calibration: ECE **0.072 → 0.020**, Brier 0.229 → 0.211 (CV) | Same file |
-| | Contact accuracy after 1 / 5 / 20 bursts: **0.729 / 0.844 / 0.921** (CV) | Tracker contacts, summed calibrated log-probabilities. Same file |
-| | Locked test set (20 sessions): accuracy **0.869** [0.802, 0.941], macro-F1 0.875 | 95 % bootstrap over sessions; every look at the test set is logged in `test_evaluations` |
-| | Open set on real RF: only **3.4 %** of 538 Tampere bursts rejected as unknown; all 22 contacts with ≥ 5 bursts assigned to simulated families. **A failure, reported as one** | [`p8_openset_real.json`](docs/results/p8_openset_real.json), `python -m magnull.eval.openset_real` |
 | **Tests** | **227 pytest tests** pass, plus 7 UI tests; UI type check and production build pass | `pytest -q`, `npm test`, `npm run typecheck`, `npm run build`; run by CI on every push |
 
-More: per-class results, the calibration variants, leave-one-class-out and
-false alarms in [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md). Every requirement,
-marked met or not met with evidence, in
-[`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md).
+### Classifier: a sim-trained model with measured limits
+
+The P8a classifier was trained **only on simulated data**: 4 illustrative
+waveform families (`fhss_fast`, `fhss_slow`, `ofdm_video`, `oven`), 96
+sessions, split by session and never by segment. It works on the simulator.
+These measurements show where it stops working, and that is the reason for
+the next step.
+
+| Measurement | Result | How it was produced |
+|---|---|---|
+| Grouped 5-fold CV accuracy (simulated) | **0.859 ± 0.039** (mean ± std over folds); macro-F1 0.864 ± 0.030 | GBT with cross-fitted sigmoid calibration, chosen on CV only. [`p8_classification.json`](docs/results/p8_classification.json), `python -m magnull.eval.train_classifier` |
+| Calibration (simulated, CV) | ECE **0.072 → 0.020**, Brier 0.229 → 0.211 | Same file. The locked test set (20 sessions, every look logged) scores 0.869 [0.802, 0.941] |
+| Open set: a family hidden from training | Only **9–36 %** of its bursts rejected as "unknown" (fhss_slow 9.4 %, fhss_fast 12.9 %, ofdm_video 28.0 %, oven 35.5 %), at 4–5 % false rejection of known bursts | Leave-one-class-out; the threshold is chosen without the hidden family. [`p8_openset.json`](docs/results/p8_openset.json), `python -m magnull.eval.openset` |
+| **Real RF**: Tampere Parrot Mambo recording | Only **3.4 %** of 538 bursts rejected. The rest were labelled as simulated families: 442 bursts `fhss_fast`, 46 `ofdm_video`, 17 `oven`, 15 `fhss_slow`. Median burst confidence **0.91**. All 22 contacts with ≥ 5 bursts were accepted (20 as `fhss_fast`) at contact confidence ≥ 0.95. The correct answer was "unknown" | [`p8_openset_real.json`](docs/results/p8_openset_real.json), `python -m magnull.eval.openset_real` |
+| False alarms: receiver noise only | **0** bursts and 0 contacts in **2.5 h** of stream (95 % upper bound 1.2 per hour, rule of three) | [`p8_false_alarms.json`](docs/results/p8_false_alarms.json), `python -m magnull.eval.false_alarms --hours 10` |
+| False alarms: narrow pulsed carrier (non-drone) | **5,636 of 6,517** contacts (86 %) labelled as a drone family: **2,254 per hour** | Same file, 2.5 h of that scene |
+
+**What it means:** on its own simulator the model is accurate and well
+calibrated. It is overconfident on anything outside that simulator, so it
+**cannot be trusted on real RF**, and the console does not run it on live
+signals. **Next step: P8b, real data.** Train and evaluate on DroneDetect
+recordings grouped by recording, add real non-drone classes, and improve the
+unknown score. A first fix for the simulated side (trained non-drone classes
+plus a feature-space distance score) is already in the code; its results are
+not produced yet, so no number for it appears here.
+
+Per-class results, calibration variants and per-contact accuracy are in
+[`docs/MODEL_CARD.md`](docs/MODEL_CARD.md). Every requirement is in
+[`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md), marked met or not met with
+evidence.
 
 ## Honest limitations
 
-- **The classifier is sim-trained.** Its classes are illustrative simulated families, not drone models. It is not trained on real RF and, as measured above, it does not reject real emitters as unknown. A pulsed non-drone beacon caused 2,254 drone-family contacts per hour in simulation ([`p8_false_alarms.json`](docs/results/p8_false_alarms.json)). The console shows no class on live RF. A fix (trained non-drone classes plus a feature-space distance score, dataset v3) is in the code; its results are not produced yet.
+- **The classifier is sim-trained** and fails on real RF, as measured above. Until P8b provides real labelled data, the console shows no class on live or replayed RF.
 - **Idealised channel.** Simulated results use additive white Gaussian noise only: no fading, multipath or receiver impairments.
 - **Not real time at high sample rates.** The pure-Python pipeline runs at **0.013x real time** at 120 MS/s (1 s of signal in 75.7 s, [`p5_5_tampere_mambo.md`](docs/results/p5_5_tampere_mambo.md)), so the console replays that recording in slow motion.
 - **Single receiver, so no geolocation yet.** A contact's position is shown as unknown, with the reason. Multi-sensor TDoA/AoA is the next phase (P9). Coverage is a free-space estimate only.

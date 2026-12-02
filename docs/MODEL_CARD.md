@@ -70,10 +70,18 @@ From [`p8_classification.json`](results/p8_classification.json), command
 ## Limits
 
 1. **Open set fails on unseen families.** Leave-one-class-out ([`p8_openset.json`](results/p8_openset.json), `python -m magnull.eval.openset`) rejects only 12.9 % (fhss_fast), 9.4 % (fhss_slow), 28.0 % (ofdm_video) and 35.5 % (oven) of the held-out family's bursts, at 4–5 % false rejection of known bursts. AUROC known vs unknown is 0.79–0.84.
-2. **It does not reject real RF.** On the Tampere Parrot Mambo recording ([`p8_openset_real.json`](results/p8_openset_real.json), `python -m magnull.eval.openset_real`), only 3.4 % of 538 bursts and 1 of 107 contacts were rejected. All 22 contacts with ≥ 5 bursts were assigned to simulated families (20 to fhss_fast). The correct answer was "unknown".
+2. **It does not reject real RF.** On the Tampere Parrot Mambo recording ([`p8_openset_real.json`](results/p8_openset_real.json), `python -m magnull.eval.openset_real`), only 3.4 % of 538 bursts and 1 of 107 contacts were rejected.
+   - The accepted bursts were labelled `fhss_fast` (442), `ofdm_video` (46), `oven` (17) and `fhss_slow` (15).
+   - Median burst confidence was 0.91 (quartiles 0.81 / 0.91 / 0.97).
+   - All 22 contacts with ≥ 5 bursts were assigned to simulated families (20 to fhss_fast), at contact confidence ≥ 0.95.
+
+   The correct answer was "unknown".
 3. **False alarms on a non-drone beacon.** In 10 h of simulated non-drone scenes ([`p8_false_alarms.json`](results/p8_false_alarms.json), `python -m magnull.eval.false_alarms --hours 10`):
-   - receiver noise and the oven gave 0 drone contacts (rule-of-three bound ≤ 1.2 per hour each);
-   - a narrow pulsed carrier gave **2,254 drone-family contacts per hour**.
+   - receiver noise only: 0 bursts and 0 contacts in 2.5 h (rule-of-three bound ≤ 1.2 per hour);
+   - the oven: 0 drone contacts in 2.5 h (≤ 1.2 per hour);
+   - a narrow pulsed carrier: 5,636 of 6,517 contacts (86 %) labelled as a drone family, **2,254 per hour**.
+
+   **Next step: P8b**, real labelled data (DroneDetect, grouped by recording), real non-drone classes and a better unknown score.
 4. **Simulated, idealised channel:** AWGN only, illustrative families, one sample rate (20 MS/s, 1024-point FFT). The real recording is 120 MS/s with an 8192-point FFT, which shifts the shape features.
 5. **Fold variation:** one fold scores 0.792. It has the highest hopper share (66 %) and the lowest median SNR (10.8 dB). Class mix explains 0.015 of the drop; the remaining 0.052 is not proven to come from SNR ([`p8_fold_analysis.json`](results/p8_fold_analysis.json)).
 
