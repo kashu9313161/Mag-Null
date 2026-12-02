@@ -115,6 +115,15 @@ class Alert:
     reason: str
 
 
+# Why a contact has no class, in plain words. The only classifier is sim-trained
+# (simulated waveform families). The console does not run it: on the simulator it
+# is evaluated offline only, and on real RF it is overconfident (it accepted
+# almost every burst of a real recording, docs/results/p8_openset_real.json).
+CLASSIFICATION_NOT_RUN = {
+    "simulator": "not run in the console: the classifier is sim-trained and is evaluated offline only",
+    "real": "not run on real RF: the classifier is sim-trained and overconfident on real signals",
+}
+
 class IdAllocator:
     """Contact IDs C-0001, C-0002, ... never reused (shared across source switches)."""
 
@@ -432,10 +441,10 @@ class Tracker:
             rf=rf_evidence(bursts, now_s), hop_profile=prof,
             classification=None, location=None, risk=None, operator=None,
             unavailable={
-                "classification": "sim-trained classifier (P8) evaluated offline only, on simulated families; not applied to live RF",
-                "location": "needs multi-sensor geolocation (P9); one receiver cannot locate",
-                "risk": "risk scoring arrives in P7",
-                "operator": "operator workflow arrives in P7",
+                "classification": CLASSIFICATION_NOT_RUN["simulator"],
+                "location": "needs multi-sensor geolocation: one receiver cannot locate an emitter",
+                "risk": "not attached: the operator layer adds the risk score",
+                "operator": "not attached: the operator layer adds the workflow",
                 "serial_number": "not available: passive signal analysis (no decoding)",
             },
         )

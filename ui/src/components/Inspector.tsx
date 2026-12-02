@@ -1,20 +1,23 @@
 import { memo } from "react";
-import { bandLabel, contactColor, STATE_GLYPH, STATE_TEXT } from "../contactViews";
+import { bandLabel, classInfo, contactColor, STATE_GLYPH, STATE_TEXT } from "../contactViews";
 import type { ContactSnapshot, EvalMatch } from "../types";
 import { RiskPanel, WorkflowPanel } from "./OpsPanels";
 
-// Operator-facing wording for fields the pipeline cannot fill yet. The backend's
-// own reason is kept as the tooltip.
+// Operator-facing wording where it differs from the backend's reason (kept as the tooltip).
 const UNAVAILABLE_TEXT: Record<string, string> = {
-  classification: "sim-trained model (P8): offline evaluation only, not applied to live RF",
-  location: "needs multi-sensor geolocation — P9",
-  risk: "needs risk scoring — P7",
-  operator: "needs operator workflow — P7",
   serial_number: "not available — passive signal analysis",
 };
 
 const ms = (s: number | null) => (s == null ? "—" : `${(s * 1e3).toFixed(2)} ms`);
 const khz = (hz: number | null) => (hz == null ? "—" : `${(hz / 1e3).toFixed(0)} kHz`);
+
+function ClassValue({ c }: { c: ContactSnapshot }) {
+  const i = classInfo(c);
+  if (i.label) {
+    return <dd>{i.label}{i.confidence != null ? <span className="muted"> — confidence {(i.confidence * 100).toFixed(0)}%</span> : null}</dd>;
+  }
+  return <dd className="muted">not available — {i.why}</dd>;
+}
 
 interface Props {
   contact: ContactSnapshot | null;
@@ -54,8 +57,8 @@ export const Inspector = memo(function Inspector({ contact: c, active, tuned, ev
         <dd>{STATE_GLYPH[c.state]} {STATE_TEXT[c.state] ?? c.state} <span className="muted">({c.state})</span></dd>
         <dt>Waveform</dt>
         <dd>{c.waveform_type.replace("_", " ")} <span className="muted">— {c.waveform_reason}</span></dd>
-        <dt>Confidence</dt>
-        <dd className="muted" title="Only a sim-trained classifier exists (simulated waveform families); it is not run on live RF">not available — sim-trained model, offline only</dd>
+        <dt>Class</dt>
+        <ClassValue c={c} />
         <dt>First / last heard</dt>
         <dd>{c.first_heard_s.toFixed(3)} s / {c.last_heard_s.toFixed(3)} s</dd>
         <dt>Bursts</dt>

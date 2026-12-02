@@ -413,14 +413,14 @@ export const Globe = memo(function Globe({ config, truthTracks, simulated, cover
             <span className="tag tag-cyan">ESTIMATE</span>
             Dashed cyan area: free-space detection range for an assumed emitter (inputs at right,
             all illustrative). No terrain, buildings or foliage. Not a map of transmitters:
-            one receiver cannot locate emitters (multi-sensor geolocation is a later phase).
+            one receiver cannot locate emitters (that needs multi-sensor geolocation, not built yet).
           </>
         ) : simulated && showTruth ? (
           <>
             <span className="tag tag-amber">SIMULATION TRUTH — NOT RF GEOLOCATION</span>
             Amber markers are where the simulator placed each emitter (evaluation overlay).
             The RF pipeline did not compute them: one receiver cannot locate emitters
-            (multi-sensor geolocation is P9).
+            (that needs multi-sensor geolocation, not built yet).
           </>
         ) : simulated ? (
           <>

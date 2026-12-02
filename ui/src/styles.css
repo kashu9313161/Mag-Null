@@ -217,6 +217,8 @@ code { font: 11px var(--mono); }
 .map-legend[open] summary { margin-bottom: 6px; }
 .rail-table td.band { white-space: nowrap; }
 .rail-table td.wrap { white-space: normal; }
+.rail-class { display: block; font-size: 10px; color: var(--ink); }
+.rail-class.muted { color: var(--muted); cursor: help; }
 .layout-console { grid-template-columns: 360px minmax(0, 1fr) 340px; }
 
 /* ---------------------------------------------------------------- P7 operator layer */

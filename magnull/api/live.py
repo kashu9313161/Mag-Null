@@ -43,7 +43,7 @@ from magnull.sources.base import SignalSource, SourceError, SourceUnavailable
 from magnull.sources.demo import SCENES, demo_scene
 from magnull.sources.simulated import SimulatorSource
 from magnull.ops.service import Operations
-from magnull.tracking.contacts import IdAllocator, Tracker
+from magnull.tracking.contacts import CLASSIFICATION_NOT_RUN, IdAllocator, Tracker
 from magnull.tracking.profile import TrackedBurst, channel_centres
 
 DEFAULT_SITE = Site(lat=28.6139, lon=77.2090, alt_m=216.0)    # New Delhi
@@ -208,7 +208,7 @@ class Pipeline:
                 tracked = [TrackedBurst.from_burst(b, centre_freq_hz) for b in mine]
                 pairs, alerts = self.tracker.update(tracked, now_s=hi)
                 owner = {id(tb): self.tracker.resolve(cid) for tb, cid in pairs}
-                snaps = self.tracker.snapshots(hi)
+                snaps = self._why_unclassified(self.tracker.snapshots(hi))
                 ev = tracks = None
                 if self.evaluation is not None:
                     self.evaluation.update(pairs, lo - 2 * timing.block_s, hi + timing.block_s,
@@ -236,6 +236,15 @@ class Pipeline:
                 retune_alerts = []
         return frames
 
+    def _why_unclassified(self, snaps: list[dict]) -> list[dict]:
+        """Set each unclassified contact's reason for the current source kind:
+        the sim-trained classifier is never run on real RF (replay or RTL-SDR)."""
+        why = CLASSIFICATION_NOT_RUN["simulator" if self.source.kind == "simulator" else "real"]
+        for s in snaps:
+            if s.get("classification") is None:
+                s["unavailable"] = dict(s["unavailable"], classification=why)
+        return snaps
+
     def contact_detail(self, contact_id: str, window_s: float = 30.0) -> dict | None:
         """GET /contacts/{id}: snapshot + last 30 s of bursts + histograms."""
         with self.lock:
@@ -244,7 +253,7 @@ class Pipeline:
                 return None
             bursts = list(c.bursts)
             now = c.last_heard_s
-            snap = self.tracker.snapshot(c, now)
+            snap = self._why_unclassified([self.tracker.snapshot(c, now)])[0]
             if self.ops is not None:                 # full enriched snapshot (risk, workflow)
                 snap = self.ops.latest(contact_id) or snap
         recent = [b for b in bursts if b.start_s >= now - window_s]

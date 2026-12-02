@@ -110,3 +110,14 @@ export function sortContacts(list: ContactSnapshot[], key: SortKey, asc: boolean
   });
   return asc ? out : out.reverse();
 }
+
+/** The contact's class for display. The backend sends `classification` only when
+ *  a classifier was run; otherwise `unavailable.classification` says why, in plain
+ *  words (the sim-trained model is never run on real RF). */
+export function classInfo(c: ContactSnapshot): { label: string | null; confidence: number | null; why: string } {
+  const cl = c.classification;
+  if (cl && typeof cl.label === "string") {
+    return { label: cl.label, confidence: typeof cl.confidence === "number" ? cl.confidence : null, why: "" };
+  }
+  return { label: null, confidence: null, why: c.unavailable.classification ?? "no classifier was run" };
+}

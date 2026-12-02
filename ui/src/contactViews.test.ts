@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   bandLabel,
   burstsOf,
+  classInfo,
   channelOccupancy,
   contactColor,
   fingerprint,
@@ -58,5 +59,15 @@ describe("labels, colours and sorting", () => {
   it("sorts contacts by burst count", () => {
     const c = (id: string, n: number) => ({ id, n_bursts: n, state: "CONFIRMED" } as unknown as ContactSnapshot);
     expect(sortContacts([c("A", 3), c("B", 9)], "bursts", false).map((x) => x.id)).toEqual(["B", "A"]);
+  });
+
+  it("shows a class when one was sent, otherwise the backend's plain reason", () => {
+    const c = (classification: unknown, why?: string) =>
+      ({ classification, unavailable: why ? { classification: why } : {} } as unknown as ContactSnapshot);
+    expect(classInfo(c({ label: "fhss_fast", confidence: 0.82 }))).toEqual({ label: "fhss_fast", confidence: 0.82, why: "" });
+    const none = classInfo(c(null, "not run on real RF: the classifier is sim-trained and overconfident on real signals"));
+    expect(none.label).toBeNull();
+    expect(none.why).toMatch(/not run on real RF/);
+    expect(classInfo(c(null)).why).toBe("no classifier was run");
   });
 });

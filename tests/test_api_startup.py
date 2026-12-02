@@ -57,3 +57,35 @@ def test_demo_command_seeds_the_simulator_backend(monkeypatch):
         monkeypatch.setenv(k, v)
     cfg = LiveConfig.from_env()
     assert cfg.seed == 3 and cfg.startup.kind == "simulator" and cfg.startup.scene == "1"
+
+
+def test_unclassified_reason_follows_the_source_and_has_no_phase_numbers():
+    """The sim-trained classifier is never run on real RF; the console says why."""
+    import re
+    from types import SimpleNamespace
+
+    from magnull.api.live import Pipeline
+    from magnull.tracking.contacts import CLASSIFICATION_NOT_RUN
+
+    def why(kind):
+        snap = dict(classification=None, unavailable=dict(classification="old", location="x"))
+        out = Pipeline._why_unclassified(SimpleNamespace(source=SimpleNamespace(kind=kind)), [snap])
+        return out[0]["unavailable"]["classification"]
+
+    assert why("simulator") == CLASSIFICATION_NOT_RUN["simulator"]
+    assert why("replay") == why("rtlsdr") == CLASSIFICATION_NOT_RUN["real"]
+    assert "not run on real RF" in CLASSIFICATION_NOT_RUN["real"]
+    for text in CLASSIFICATION_NOT_RUN.values():
+        assert not re.search(r"\bP\d", text)
+
+
+def test_live_frames_say_why_contacts_are_unclassified():
+    import re
+    with TestClient(create_app(LiveConfig())) as c, c.websocket_connect("/ws/live") as ws:
+        frames = [Frame.model_validate_json(ws.receive_text()) for _ in range(40)]
+    contacts = [ct for f in frames for ct in f.contacts]
+    assert contacts, "the demo scene should produce contacts within 40 frames"
+    for ct in contacts:
+        assert ct.classification is None
+        assert ct.unavailable["classification"].startswith("not run in the console")
+        assert not any(re.search(r"\bP\d", why) for why in ct.unavailable.values())

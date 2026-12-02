@@ -78,7 +78,7 @@ class Location(BaseModel):
     alt_m: float
     provenance: Literal["simulated_truth", "multi_sensor_estimate"] = Field(
         description="simulated_truth = simulator ground truth (evaluation only), "
-                    "multi_sensor_estimate = computed by geolocation (P9)")
+                    "multi_sensor_estimate = computed by multi-sensor geolocation")
     uncertainty: Uncertainty | None = None
 
 
@@ -123,8 +123,8 @@ class ContactSnapshot(BaseModel):
     waveform_reason: str
     rf: RfEvidence
     hop_profile: HopProfile
-    classification: dict | None = Field(None, description="null until ML (P8)")
-    location: Location | None = Field(None, description="null until geolocation (P9)")
+    classification: dict | None = Field(None, description="null when no classifier was run; the reason is in unavailable")
+    location: Location | None = Field(None, description="null without multi-sensor geolocation")
     risk: dict | None = Field(None, description="P7 transparent risk score: score, terms, note")
     operator: dict | None = Field(None, description="P7 workflow state, next actions, history, "
                                                     "allowlist flag")
