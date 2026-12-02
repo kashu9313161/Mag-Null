@@ -22,7 +22,11 @@ contact-level evaluation.
 
 Families are ILLUSTRATIVE waveform families, not drone models, with
 deliberately OVERLAPPING parameter ranges, so a single feature cannot give the
-answer away. Nuisance factors are drawn per session: emitter SNR, carrier
+answer away. Three are drone-link-like (fhss_fast, fhss_slow, ofdm_video) and
+three are NON-DRONE (oven; and, from dataset v3, fixed_carrier = a packet link
+on one fixed channel, pulsed_carrier = a narrow low-duty beacon). The non-drone
+families give the classifier somewhere to put ordinary ISM traffic instead of
+forcing it into a drone family. Nuisance factors are drawn per session: emitter SNR, carrier
 offset, drift, and in multi-emitter sessions co-channel emitters of other
 families (including the oven interferer).
 
@@ -35,7 +39,7 @@ Phase 8b (DroneDetect) plugs in as another builder that yields the same table
 (features, patch, label, session_id = recording file, ...): splits, models,
 calibration and evaluation do not change.
 
-Build:  python -m magnull.eval.datasets            (full)   -> data/ml/sim_v1.npz
+Build:  python -m magnull.eval.datasets            (full)   -> data/ml/sim_v3.npz
         python -m magnull.eval.datasets --quick    (small, for a smoke test)
 """
 
@@ -59,10 +63,15 @@ from magnull.sources.simulator import FHSSConfig, OFDMConfig, OvenConfig, scene
 from magnull.tracking.contacts import Tracker
 from magnull.tracking.profile import TrackedBurst
 
-DATASET_VERSION = "p8-sim-2"          # 2: dominant-overlap relabel, tracker contact IDs          # bump when labelling / session design changes
+DATASET_VERSION = "p8-sim-3"          # bump when labelling / session design changes
+# 2: dominant-overlap relabel, tracker contact IDs
+# 3: non-drone families fixed_carrier + pulsed_carrier, fresh test seed range
 FS = 20e6
 BLOCK_S = 0.05
-FAMILIES = ("fhss_fast", "fhss_slow", "ofdm_video", "oven")
+DRONE_FAMILIES = ("fhss_fast", "fhss_slow", "ofdm_video")
+NON_DRONE_FAMILIES = ("oven", "fixed_carrier", "pulsed_carrier")
+FAMILIES = DRONE_FAMILIES + NON_DRONE_FAMILIES
+P8A_FAMILIES = ("fhss_fast", "fhss_slow", "ofdm_video", "oven")   # the dataset v2 classes
 CLUTTER, AMBIGUOUS = "clutter", "ambiguous"
 DOMINANT_COVER = 0.70                 # share of the detection box one true burst must cover
 
@@ -113,6 +122,25 @@ def _oven(rng, offset: float, snr: float, label: str) -> OvenConfig:
                       snr_db=snr, label=label)
 
 
+def _narrow(rng, family: str, offset: float, drift: float, snr: float, label: str) -> FHSSConfig:
+    """One fixed channel (no hopping), ILLUSTRATIVE.
+    fixed_carrier:  a packet link on one channel; its packet timing (2-50 ms,
+                    duty 0.3-0.95) overlaps the hoppers', so timing alone does
+                    not separate it: the single channel / zero span does.
+    pulsed_carrier: a narrow beacon, long period (10-200 ms), low duty
+                    (0.02-0.3), low symbol rate (20-100 kBd); a superset of the
+                    P8a false-alarm "pulsed_carrier" scene's ranges."""
+    if family == "fixed_carrier":
+        period, duty, rs = rng.uniform(2e-3, 50e-3), rng.uniform(0.3, 0.95), rng.uniform(20e3, 500e3)
+    else:
+        period, duty, rs = rng.uniform(0.01, 0.2), rng.uniform(0.02, 0.3), rng.uniform(20e3, 100e3)
+    h = rng.uniform(0.3, 1.0)
+    return FHSSConfig(channels_hz=(rng.uniform(-8e6, 8e6) + offset,), hop_interval_s=period, duty=duty,
+                      symbol_rate=rs, deviation_hz=h * rs / 2, bt=0.5 if rng.random() < 0.7 else None,
+                      snr_db=snr, start_offset_s=rng.uniform(0, period), drift_hz_per_s=drift,
+                      label=label)
+
+
 def emitters_for(spec: SessionSpec) -> tuple[list, dict[str, str], dict[str, float]]:
     """(emitter configs, emitter label -> family, emitter label -> nominal SNR dB)."""
     rng = np.random.default_rng(spec.seed)
@@ -129,6 +157,8 @@ def emitters_for(spec: SessionSpec) -> tuple[list, dict[str, str], dict[str, flo
             cfgs.append(_fhss(rng, fam, offset, drift, snr, label))
         elif fam == "ofdm_video":
             cfgs.append(_ofdm(rng, offset, drift, snr, label))
+        elif fam in ("fixed_carrier", "pulsed_carrier"):
+            cfgs.append(_narrow(rng, fam, offset, drift, snr, label))
         else:
             cfgs.append(_oven(rng, offset, snr, label))
         fam_of[label], snr_of[label] = fam, snr
@@ -137,13 +167,15 @@ def emitters_for(spec: SessionSpec) -> tuple[list, dict[str, str], dict[str, flo
 
 @dataclass(frozen=True)
 class DatasetConfig:
-    name: str = "sim_v1"
+    name: str = "sim_v3"
     single_per_family: int = 14
     multi_per_family: int = 10
     test_fraction: float = 0.2              # of each family's sessions, frozen as TEST
     duration_s: float = 1.5
     base_seed: int = 1000
-    test_seed_base: int = 900_000           # test sessions live in their own seed range
+    test_seed_base: int = 950_000           # test sessions live in their own seed range;
+                                            # v3 moved it (v2 used 900_000) so the v3 test set
+                                            # shares no session with the already-scored v2 one
     max_bursts_per_label: int = 120         # per session, sampled (never duplicated)
 
 
@@ -365,7 +397,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Build the P8 sim-trained burst dataset.")
     ap.add_argument("--quick", action="store_true", help="small dataset for a smoke test")
     ap.add_argument("--out-dir", default="data/ml", type=Path)
-    ap.add_argument("--summary", default="docs/results/p8_dataset.json", type=Path)
+    ap.add_argument("--summary", default="docs/results/p8_dataset_v3.json", type=Path)
     args = ap.parse_args(argv)
     cfg = (DatasetConfig(name="sim_quick", single_per_family=2, multi_per_family=2, duration_s=0.3)
            if args.quick else DatasetConfig())

@@ -19,7 +19,7 @@ from magnull.tracking.profile import MIN_HOP_CHANNELS, SWEPT_EXTENT_RATIO, WIDEB
 
 # Coarse groups the rule baseline can produce, and the fine classes behind them.
 COARSE = {"fhss_fast": "hopper", "fhss_slow": "hopper", "ofdm_video": "wideband",
-          "oven": "swept", "clutter": "other"}
+          "oven": "swept", "fixed_carrier": "other", "pulsed_carrier": "other", "clutter": "other"}
 
 
 def make_gbt(seed: int = 0, balanced: bool = False) -> HistGradientBoostingClassifier:

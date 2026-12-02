@@ -99,3 +99,23 @@ def test_table_columns_and_split_hygiene(tiny_table):
     for c, info in summary["classes"].items():
         assert info["bursts"] > 0 and info["sessions"] > 0
         assert 0.0 <= info["nan_context_fraction"] <= 1.0
+
+
+def test_non_drone_narrow_families_sit_on_one_fixed_channel():
+    from magnull.eval.datasets import NON_DRONE_FAMILIES, emitters_for
+    specs = [s for s in session_specs(DatasetConfig()) if s.scene_type == "single"
+             and s.family in ("fixed_carrier", "pulsed_carrier")]
+    assert {"fixed_carrier", "pulsed_carrier"} <= set(NON_DRONE_FAMILIES) and specs
+    for s in specs:
+        (cfg,), fam_of, _ = emitters_for(s)
+        assert len(cfg.channels_hz) == 1 and fam_of[cfg.label] == s.family
+        if s.family == "pulsed_carrier":
+            assert 0.01 <= cfg.hop_interval_s <= 0.2 and cfg.duty <= 0.3
+
+
+def test_v3_test_sessions_share_no_seed_with_the_scored_v2_test_set():
+    v3 = {s.seed for s in session_specs(DatasetConfig()) if s.split == "test"}
+    from magnull.eval.datasets import P8A_FAMILIES       # v2 had these four families only
+    v2 = {s.seed for s in session_specs(replace(DatasetConfig(), test_seed_base=900_000))
+          if s.split == "test" and s.family in P8A_FAMILIES}
+    assert v3 and not v3 & v2

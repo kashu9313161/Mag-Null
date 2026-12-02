@@ -4,7 +4,7 @@
     python -m magnull.eval.train_classifier --score-test --reason "..."   # + frozen test, logged
 
 Protocol (every number in docs/results/p8_classification.json comes from here):
-  1. Training and macro-F1 use the 4 FAMILIES only. Ambiguous bursts are
+  1. Training and macro-F1 use the dataset FAMILIES only. Ambiguous bursts are
      excluded. Clutter (false detections) is reported separately: how often it
      occurs and which family it gets assigned, with what confidence (open-set
      rejection is evaluated in its own step).
@@ -24,6 +24,11 @@ Protocol (every number in docs/results/p8_classification.json comes from here):
      over SESSIONS for accuracy and macro-F1, CV vs test scene mix and SNR
      distribution, rule baseline on the coarse task, and contact-level accuracy
      (tracker contacts, summed calibrated log-probabilities) after 1, 5, 20 bursts.
+  6. When the table has more classes than P8a's four (dataset v3 adds two
+     non-drone families): "does adding classes hurt the original four?" On the
+     SAME outer folds, the chosen variant is also trained on the P8a four only,
+     and both models are scored on the P8a-four rows (a P8a burst predicted as
+     a new family counts as wrong). Per-fold paired difference, same noise rule.
 """
 
 import argparse
@@ -35,7 +40,7 @@ from pathlib import Path
 
 import numpy as np
 
-from magnull.eval.datasets import AMBIGUOUS, CLUTTER, load
+from magnull.eval.datasets import AMBIGUOUS, CLUTTER, FAMILIES, NON_DRONE_FAMILIES, P8A_FAMILIES, load
 from magnull.eval.metrics import accuracy_by_bins, accuracy_by_group, report
 from magnull.ml import cnn
 from magnull.ml.calibration import CALIBRATORS, apply_temperature, brier, ece, fit_temperature, softmax
@@ -165,7 +170,8 @@ def clutter_report(probs, classes) -> dict:
 TRAINING_DATA = dict(
     source="simulator only (magnull.eval.datasets, dataset version in dataset_hash)",
     label="sim-trained",
-    classes=["fhss_fast", "fhss_slow", "ofdm_video", "oven"],
+    classes=list(FAMILIES),
+    non_drone_classes=list(NON_DRONE_FAMILIES),
     class_meaning="ILLUSTRATIVE simulated waveform families with overlapping parameter ranges; "
                   "not drone models and not real protocols",
     not_trained_on="any real RF recording; clutter (false detections) and ambiguous bursts are "
@@ -255,6 +261,27 @@ def cnn_cv(t, folds, cv_fam, fam, clutter, classes, groups) -> dict:
                                             t["start_s"][cv_fam], classes)))
 
 
+def added_classes_check(X, lab, groups, folds, cv_fam, classes, p_all, balanced, cal_name) -> dict:
+    """Section 6 of the protocol: the all-classes model vs a P8a-four model,
+    both scored on the P8a-four rows of each outer test fold."""
+    four = list(P8A_FAMILIES)
+    is_four = np.isin(lab, four)
+    per_all, per_four = [], []
+    for k, (tr, te) in enumerate(folds):
+        tr4 = cv_fam[tr][is_four[cv_fam[tr]]]
+        rows = cv_fam[te][is_four[cv_fam[te]]]
+        model, cals = cross_fitted(X, lab, groups, tr4, four, balanced, seed=k)
+        p4 = cals[cal_name].transform(proba(model, X[rows], four))
+        y = lab[rows]
+        for per, pred in ((per_four, np.array(four)[p4.argmax(1)]),
+                          (per_all, np.array(classes)[p_all[rows].argmax(1)])):
+            per.append(dict(accuracy=float(np.mean(pred == y)), macro_f1=macro_f1(y, pred, four)))
+    return dict(rows="P8a-four bursts of each outer CV test fold", p8a_four_model=fold_stats(per_four),
+                all_classes_model=fold_stats(per_all),
+                all_minus_four_paired=paired_vs(per_four, per_all),
+                note="negative mean_diff = adding classes cost accuracy on the original four")
+
+
 def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False,
              with_cnn: bool = False) -> dict:
     t = load(table)
@@ -321,6 +348,10 @@ def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False,
                mix=dict(cv=mix(t, cv_fam), test=mix(t, np.intersect1d(test_all, np.flatnonzero(fam)))),
                cv=cv, dataset_hash=str(t["dataset_hash"]))
 
+    if set(classes) > set(P8A_FAMILIES):
+        res["added_classes_vs_p8a_four"] = added_classes_check(
+            X, lab, groups, folds, cv_fam, classes, oof[chosen_key], w_ch, c_ch)
+
     if with_cnn:
         res["cnn"] = cnn_cv(t, folds, cv_fam, fam, clutter, classes, groups)
         res["cnn"]["folds"] = fold_stats(res["cnn"]["per_fold"])
@@ -353,8 +384,8 @@ def evaluate(table: Path, n_folds: int = N_FOLDS, score_test: bool = False,
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--table", default="data/ml/sim_v1.npz", type=Path)
-    ap.add_argument("--out", default="docs/results/p8_classification.json", type=Path)
+    ap.add_argument("--table", default="data/ml/sim_v3.npz", type=Path)
+    ap.add_argument("--out", default="docs/results/p8_classification_v3.json", type=Path)
     ap.add_argument("--score-test", action="store_true", help="score the frozen test set (logged)")
     ap.add_argument("--reason", default="", help="required with --score-test")
     ap.add_argument("--cnn", action="store_true", help='also train the CNN (needs pip install -e ".[cnn]")')
@@ -392,6 +423,8 @@ def main(argv: list[str] | None = None) -> int:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print("chosen:", res["chosen"])
+    if "added_classes_vs_p8a_four" in res:
+        print("adding classes vs P8a four:", json.dumps(res["added_classes_vs_p8a_four"]["all_minus_four_paired"]))
     if "gbt_vs_cnn_cv" in res:
         print("GBT vs CNN (CV):", json.dumps(res["gbt_vs_cnn_cv"]))
     for v in res["variants_cv"]:

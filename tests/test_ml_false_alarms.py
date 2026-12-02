@@ -18,7 +18,7 @@ def test_rule_of_three_when_nothing_is_seen():
 def test_non_drone_scenes_contain_no_drone_family_emitter():
     for sc in FA.SCENARIOS:
         for cfg in FA.emitters(sc, 1):
-            assert cfg.label in ("oven", "carrier")
+            assert cfg.label in ("oven", "carrier", "chirp", "wideband")
     assert FA.emitters("noise_only", 1) == []
 
 
@@ -39,9 +39,19 @@ def tiny_model(tmp_path_factory):
 def test_a_short_chunk_runs_end_to_end(tiny_model, monkeypatch):
     monkeypatch.setattr(FA, "CHUNK_S", 0.3)
     r = FA.run_chunk((0, "oven_plus_carrier", 3, str(tiny_model)))
-    assert r["bursts"] > 0 and r["burst_false_alarms"] <= r["bursts"]
+    assert r["bursts"] > 0
+    for rule in ("max_prob", "combined"):
+        assert r["rules"][rule]["burst_false_alarms"] <= r["bursts"]
+        assert sum(r["rules"][rule]["burst_assigned"].values()) == r["bursts"]
     s = FA.summarize([r])
-    assert s["all"]["chunks"] == 1
+    assert s["all"]["chunks"] == 1 and "combined" in s["all"]
+
+
+@pytest.mark.parametrize("scenario", FA.NEVER_TRAINED)
+def test_never_trained_scenes_run(tiny_model, monkeypatch, scenario):
+    monkeypatch.setattr(FA, "CHUNK_S", 0.6)
+    r = FA.run_chunk((0, scenario, 4, str(tiny_model)))
+    assert r["bursts"] > 0, "the unseen emitter should at least be detected"
 
 
 def test_open_set_on_a_stand_in_recording(tiny_model, tmp_path):
@@ -57,5 +67,7 @@ def test_open_set_on_a_stand_in_recording(tiny_model, tmp_path):
     with open(tiny_model, "rb") as f:
         chosen = pickle.load(f)
     res = run(rec.meta_path(tmp_path), chosen)
-    assert res["bursts"]["n"] > 0 and 0.0 <= res["bursts"]["rejected_share"] <= 1.0
-    assert res["contacts"]["n"] >= 1
+    for rule in ("max_prob", "combined"):
+        r = res["rules"][rule]
+        assert r["bursts"]["n"] > 0 and 0.0 <= r["bursts"]["rejected_share"] <= 1.0
+        assert r["contacts"]["n"] >= 1
