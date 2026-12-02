@@ -123,3 +123,10 @@ def test_microwave_oven_is_detected_as_bursts():
         assert overlapping, f"no burst during on-period at {t.start_s:.3f} s"
         covered = max(min(b.end_s, t.end_s) - max(b.start_s, t.start_s) for b in overlapping)
         assert covered > 0.8 * (t.end_s - t.start_s)
+
+
+def test_detection_curve_point_is_high_at_strong_snr_and_low_far_below_noise():
+    from scripts.pd_vs_snr import point
+    strong, weak = point(20.0, seeds=range(1)), point(-10.0, seeds=range(1))
+    assert strong["hops"] > 0 and strong["pd"] >= 0.95
+    assert weak["pd"] < strong["pd"]
