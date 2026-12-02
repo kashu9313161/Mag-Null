@@ -9,7 +9,7 @@ from magnull.dsp.detect import (ca_cfar, cfar_alpha, cfar_alpha_looks, detect_bu
                                 wide_cfar)
 from magnull.dsp.spectrogram import compute_spectrogram
 from magnull.dsp.spectrum import compute_spectrum
-from magnull.sources.simulator import FHSSConfig, OFDMConfig, OvenConfig, awgn, scene
+from magnull.sources.simulator import ChirpConfig, FHSSConfig, OFDMConfig, OvenConfig, awgn, scene
 
 FS = 20e6
 
@@ -99,3 +99,18 @@ def test_streamed_scene_continues_hop_pattern_across_blocks():
     _, b = scene(FS, 0.05, [cfg], seed=2, t0_s=0.05, pattern_seed=7)
     joined = {(round(h.start_s, 6), h.freq_hz) for h in a[0].bursts + b[0].bursts}
     assert joined == {(round(h.start_s, 6), h.freq_hz) for h in whole[0].bursts}
+
+
+def test_chirp_truth_and_spectrum_match_its_span():
+    cfg = ChirpConfig(centre_hz=2e6, span_hz=1.5e6, burst_s=20e-3, interval_s=0.1, snr_db=20,
+                      start_offset_s=0.01)
+    iq, (truth,) = scene(FS, 0.35, [cfg], seed=3)
+    assert [round(b.start_s, 3) for b in truth.bursts] == [0.01, 0.11, 0.21, 0.31]
+    assert all(b.freq_hz == 2e6 and b.bandwidth_hz == 1.5e6 for b in truth.bursts)
+    # During a chirp, the excess power sits inside centre +/- span/2
+    seg = iq[int(0.012 * FS):int(0.028 * FS)]
+    f = np.fft.fftshift(np.fft.fftfreq(len(seg), 1 / FS))
+    pw = np.abs(np.fft.fftshift(np.fft.fft(seg))) ** 2
+    excess = pw - np.median(pw)
+    inside = (f > 2e6 - 0.8e6) & (f < 2e6 + 0.8e6)
+    assert excess[inside].sum() / excess[excess > 0].sum() > 0.9

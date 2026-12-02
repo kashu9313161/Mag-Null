@@ -176,6 +176,23 @@ class OFDMConfig:
     label: str = "ofdm"
 
 
+@dataclass
+class ChirpConfig:
+    """ILLUSTRATIVE repeating linear FM chirp (a swept beacon), not a real device.
+
+    Every `interval_s` one chirp of length `burst_s` sweeps linearly from
+    centre - span/2 to centre + span/2 at constant amplitude. Used only as a
+    never-trained non-drone emitter for the open-set false-alarm scenes.
+    """
+    centre_hz: float = 0.0
+    span_hz: float = 1e6
+    burst_s: float = 20e-3
+    interval_s: float = 0.2
+    snr_db: float = 15.0                # in-band SNR over the swept span
+    start_offset_s: float = 0.0
+    label: str = "chirp"
+
+
 def ofdm(n_samples: int, sample_rate: float, bandwidth_hz: float, n_fft: int,
          rng: np.random.Generator) -> tuple[np.ndarray, float]:
     """Unit-power OFDM baseband: random QPSK on the subcarriers inside +/- bandwidth/2.
@@ -319,6 +336,25 @@ def _ofdm(cfg: OFDMConfig, sample_rate: float, n_total: int, noise_psd: float,
     return sig, EmitterTruth(cfg.label, "ofdm", bursts, params)
 
 
+def _chirp(cfg: ChirpConfig, sample_rate: float, n_total: int, noise_psd: float,
+           t0: float) -> tuple[np.ndarray, EmitterTruth]:
+    """Linear chirp: instantaneous frequency -span/2 + (span/burst) * t over each
+    burst, so the phase is 2*pi*(-span/2 * t + span / (2 * burst) * t^2)."""
+    n_on = int(round(cfg.burst_s * sample_rate))
+    t = np.arange(n_on) / sample_rate
+    base = np.exp(1j * 2 * np.pi * (-cfg.span_hz / 2 * t + cfg.span_hz / (2 * cfg.burst_s) * t ** 2))
+    amplitude = np.sqrt(10 ** (cfg.snr_db / 10) * noise_psd * cfg.span_hz)
+    sig = np.zeros(n_total, dtype=np.complex64)
+    bursts = []
+    t1 = t0 + n_total / sample_rate
+    for _, start_s in _slots(t0, t1, cfg.interval_s, cfg.burst_s, cfg.start_offset_s):
+        if _place(sig, base, start_s, t0, sample_rate, amplitude, cfg.centre_hz):
+            bursts.append(TruthBurst(start_s, start_s + cfg.burst_s, cfg.centre_hz, cfg.span_hz))
+    params = dict(span_hz=cfg.span_hz, burst_s=cfg.burst_s, interval_s=cfg.interval_s,
+                  snr_db=cfg.snr_db, illustrative=True)
+    return sig, EmitterTruth(cfg.label, "chirp", bursts, params)
+
+
 def scene(sample_rate: float, duration_s: float, emitters: list,
           noise_power: float = 1.0, seed: int = 0, t0_s: float = 0.0,
           pattern_seed: int | None = None) -> tuple[np.ndarray, list[EmitterTruth]]:
@@ -348,6 +384,8 @@ def scene(sample_rate: float, duration_s: float, emitters: list,
             sig, truth = _oven(cfg, sample_rate, n_total, noise_psd, rng, t0_s)
         elif isinstance(cfg, OFDMConfig):
             sig, truth = _ofdm(cfg, sample_rate, n_total, noise_psd, t0_s, pattern)
+        elif isinstance(cfg, ChirpConfig):
+            sig, truth = _chirp(cfg, sample_rate, n_total, noise_psd, t0_s)
         else:
             raise TypeError(f"unknown emitter config {type(cfg).__name__}")
         iq += sig
