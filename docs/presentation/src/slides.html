@@ -1,0 +1,710 @@
+<!--
+  MAG_NULL presentation: slide source. Built into ../magnull.html by
+  `python -m scripts.build_presentation` (stdlib only).
+
+  Conventions
+  * One <section class="slide" data-title="..."> per slide; speaker notes in <div class="notes">.
+  * <img src="img/NAME.png"> is inlined as base64. A slide whose image is missing is DROPPED
+    from the build and reported (never faked).
+  * {{t:PATH|FMT}} is replaced with a value from data/trace.json (scripts/walkthrough_trace.py).
+    FMT: raw (default), int, mhz, khz, ms, us, pct, db1.
+  * Numbers not from the trace come from docs/results/*.json or code constants; each slide's
+    notes name the source.
+-->
+
+<!-- 1 -->
+<section class="slide" data-title="Title">
+  <div class="center">
+    <svg viewBox="0 0 600 160" width="600" height="160" aria-hidden="true">
+      <g fill="none" stroke="#f5b301" stroke-width="5" stroke-linecap="round">
+        <path d="M300 120 v-40"/><circle cx="300" cy="70" r="10" fill="#f5b301"/>
+        <path d="M265 45 a50 50 0 0 0 0 50"/><path d="M335 45 a50 50 0 0 1 0 50"/>
+        <path d="M240 25 a85 85 0 0 0 0 90" opacity=".6"/><path d="M360 25 a85 85 0 0 1 0 90" opacity=".6"/>
+        <path d="M215 5 a120 120 0 0 0 0 130" opacity=".3"/><path d="M385 5 a120 120 0 0 1 0 130" opacity=".3"/>
+      </g>
+    </svg>
+    <h1>MAG_NULL</h1>
+    <p class="lead">A receiver that <span class="amber">listens</span> for drone radio links and tells an operator what it hears, and what it can't know.</p>
+    <p class="muted mono" style="font-size:24px">Passive RF drone awareness · receive only · press N for notes, O for overview</p>
+  </div>
+  <div class="notes">
+    <p>MAG_NULL is a passive, receive-only radio system for drone awareness. It listens to the radio spectrum, finds bursts of signal that look like drone control links, groups them into "contacts", and shows them on an operator console.</p>
+    <p>It never transmits. It never decodes what the drone is saying. It only measures the shape and timing of signals.</p>
+    <p>How to use this file: arrow keys or space to move, N toggles these notes, O shows all slides, F is fullscreen. Read the notes and you get the whole story without me presenting.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-title="The problem">
+  <h2><small>The problem</small>Small drones are hard to see.<br>Their radio is not.</h2>
+  <div class="visual">
+    <svg viewBox="0 0 1400 500">
+      <g stroke="#f2efe8" stroke-width="4" fill="none">
+        <rect x="140" y="300" width="120" height="70" rx="12"/><path d="M200 300 v-50"/>
+        <path d="M1110 150 h160 M1140 150 v-20 M1240 150 v-20"/><ellipse cx="1140" cy="125" rx="40" ry="8"/><ellipse cx="1240" cy="125" rx="40" ry="8"/>
+        <rect x="1160" y="140" width="60" height="30" rx="6"/>
+      </g>
+      <text x="200" y="410" text-anchor="middle" font-size="30">controller</text>
+      <text x="1190" y="220" text-anchor="middle" font-size="30">drone</text>
+      <path d="M280 300 Q 700 80 1100 160" stroke="#f5b301" stroke-width="5" fill="none" stroke-dasharray="14 10"/>
+      <text x="690" y="150" text-anchor="middle" font-size="30" fill="#f5b301">radio link: always talking</text>
+      <g transform="translate(640,420)">
+        <path d="M0 40 v-30" stroke="#4fc3f7" stroke-width="4"/><circle cx="0" cy="0" r="9" fill="#4fc3f7"/>
+        <path d="M-25 -20 a35 35 0 0 0 0 40 M25 -20 a35 35 0 0 1 0 40" stroke="#4fc3f7" stroke-width="4" fill="none"/>
+        <text x="60" y="10" font-size="30" fill="#4fc3f7">MAG_NULL: listens only</text>
+      </g>
+    </svg>
+  </div>
+  <div class="notes">
+    <p>Small consumer drones are cheap and common. A site such as an airport, a prison or a power station wants to know when one is nearby.</p>
+    <p>Cameras need a clear line of sight and good light. Radar for small drones is expensive. But a drone and its remote controller keep talking over a radio link the whole flight, and radio can be heard around corners and at night.</p>
+    <p>So the idea is simple: listen to the radio, and notice the patterns that drone links make. This is "passive RF detection". RF means radio frequency.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-title="What it is and is not">
+  <h2><small>Scope</small>What MAG_NULL is, and is not</h2>
+  <div class="cards" style="--n:2">
+    <div class="card good"><h3 class="green">It is</h3>
+      <ul class="clean"><li>Passive: receive only, never transmits</li><li>Awareness: "something is out there"</li><li>Honest: says what it doesn't know</li></ul></div>
+    <div class="card bad"><h3 class="red">It is not</h3>
+      <ul class="clean"><li>A jammer or any response system</li><li>A decoder: no messages, no serial numbers</li><li>A locator: one receiver gives no exact GPS</li></ul></div>
+  </div>
+  <div class="notes">
+    <p><b>Passive / receive-only</b> means it only listens. There is no transmit code anywhere in the project, and the radio hardware it supports (an RTL-SDR) cannot transmit.</p>
+    <p><b>Awareness only</b>: the project rules forbid jamming code, targeting language and weapon-style screens. The output is information for a human operator.</p>
+    <p>It cannot read serial numbers, because that would need decoding message contents, which it never does (and it never decodes DJI DroneID). It cannot give an exact position, because one receiver measures frequency, timing and strength, not direction or distance. Locating needs several receivers; that is a future phase (P9) and must always show its uncertainty.</p>
+    <p class="src">Source: CLAUDE.md rules 9 and 10; magnull/sources/rtlsdr_source.py docstring ("RECEIVE ONLY").</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-title="The console at a glance">
+  <h2><small>The finished product</small>The operator console <span class="tag sim">SIMULATED</span></h2>
+  <div class="shots"><img class="shot" src="img/console_overview.png" alt="MAG_NULL console"></div>
+  <p class="cap">Contacts left · map, spectrum, waterfall centre · selected contact right. Seeded 5-drone simulated scene.</p>
+  <div class="notes">
+    <p>This is where we end up. Left: a list of "contacts", each one a transmitter the system keeps hearing. Centre: a map, and below it the live radio spectrum and waterfall. Right: details of the selected contact, measured from radio only, with a transparent risk score.</p>
+    <p>This screenshot is from the built-in simulator (5 simulated drones, seed 0), captured automatically by scripts/capture_walkthrough.py. Every value shown was computed by the pipeline from simulated radio samples; the simulator's own answers are hidden unless an evaluation overlay is switched on.</p>
+    <p>The rest of the deck explains how we get from raw radio to this screen.</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-title="Drones and radio: two links">
+  <h2><small>Drones and radio · 1</small>Two conversations: control and video</h2>
+  <div class="visual">
+    <svg viewBox="0 0 1400 480">
+      <text x="200" y="60" font-size="34" fill="#f5b301">Control link</text>
+      <text x="200" y="100" font-size="26" fill="#a9a49a">"go left" · small, reliable · often hops</text>
+      <g fill="#f5b301">
+        <rect x="200" y="150" width="30" height="40"/><rect x="290" y="230" width="30" height="40"/><rect x="380" y="170" width="30" height="40"/>
+        <rect x="470" y="260" width="30" height="40"/><rect x="560" y="140" width="30" height="40"/><rect x="650" y="210" width="30" height="40"/>
+      </g>
+      <text x="800" y="60" font-size="34" fill="#4fc3f7">Video link</text>
+      <text x="800" y="100" font-size="26" fill="#a9a49a">camera feed · lots of data · wide</text>
+      <rect x="820" y="150" width="420" height="150" fill="#4fc3f7" opacity=".7"/>
+      <line x1="180" y1="340" x2="1260" y2="340" stroke="#555" stroke-width="2"/>
+      <text x="180" y="380" font-size="24" fill="#a9a49a">time →  (sketch, not a measurement)</text>
+      <text x="180" y="440" font-size="28">Both share licence-free bands, mostly 2.4 GHz and 5.8 GHz, with Wi-Fi and Bluetooth.</text>
+    </svg>
+  </div>
+  <div class="notes">
+    <p>Background, not specific to MAG_NULL: a typical consumer drone has a <b>control link</b> (controller to drone, plus telemetry back) and a <b>video link</b> (camera feed down to the controller).</p>
+    <p>The control link carries little data but must be reliable, so it often <b>frequency-hops</b>: it jumps between channels on a schedule (next slides). The video link carries a lot of data, so its signal is <b>wide</b>.</p>
+    <p>Both commonly use the licence-free 2.4 GHz and 5.8 GHz bands, shared with Wi-Fi and Bluetooth. That sharing is why shape alone can never prove "drone".</p>
+    <p>A <b>frequency</b> is how many times per second a radio wave oscillates; 2.4 GHz is 2.4 billion times per second. A <b>band</b> is a range of frequencies set aside for some use.</p>
+    <p class="src">Bands named in code: magnull/sources/rtlsdr_source.py docstring.</p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" data-title="Why passive listening works">
+  <h2><small>Drones and radio · 2</small>Why listening works</h2>
+  <div class="cards" style="--n:3">
+    <div class="card"><div class="num">dB</div><h3>Decibels</h3><p>+10 dB = 10× the power. Radio spans huge ranges, so we count in steps of ×10.</p></div>
+    <div class="card"><div class="num">115.8</div><h3>dB lost over 6 km</h3><p>at 2.44 GHz in free space: the signal arrives ~10<sup>11.6</sup>× weaker.</p></div>
+    <div class="card"><div class="num">−114</div><h3>dBm of noise</h3><p>in 1 MHz: the floor any receiver hears. A signal must rise above it.</p></div>
+  </div>
+  <div class="notes">
+    <p>Analogy: hearing a friend shout across a field. The further away, the quieter; the noisier the field, the harder to hear.</p>
+    <p><b>Decibels (dB)</b>: 10 × log10 of a power ratio. +3 dB is about double, +10 dB is ten times. <b>dBm</b> is absolute power relative to 1 milliwatt. <b>SNR</b> (signal-to-noise ratio) is how far a signal sits above the noise, in dB.</p>
+    <p>Free-space path loss: FSPL = 20 log10(d) + 20 log10(f) − 147.55 dB. At 6 km and 2.44 GHz it is 115.76 dB. Thermal noise is −174 dBm per hertz; in 1 MHz that is −114 dBm.</p>
+    <p>MAG_NULL turns this into a free-space coverage ESTIMATE on its Live RF tab: how far an assumed emitter could be heard, ignoring terrain and buildings. It is labelled as an estimate, not a measured map.</p>
+    <p class="src">Source: magnull/geo/propagation.py, fspl_db(6000, 2.44e9) = 115.76 and thermal_noise_dbm(1e6) = −114.0, computed with the repo's code.</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-title="Frequency hopping">
+  <h2><small>How links talk · 1</small>Frequency hopping <span class="tag ill">ILLUSTRATION</span></h2>
+  <canvas id="ix-hop" class="ix"></canvas>
+  <div class="ixbar"><button id="hop-play">▶ replay</button>
+    <span>Each block = one burst the pipeline <b>detected</b> in {{t:seconds}} s of the simulated demo scene. Colour = frequency half.</span></div>
+  <div class="notes">
+    <p>Analogy: two friends in a crowded hall who keep moving to the next meeting spot on a secret list. Anyone stuck in one spot hears only fragments. That is <b>frequency hopping (FHSS, frequency-hopping spread spectrum)</b>.</p>
+    <p>To an outside listener, a hopper gives itself away by its pattern: bursts of the same width and length, landing on a fixed set of channels, at a steady rhythm.</p>
+    <p>This animation replays real pipeline output: every block is a burst MAG_NULL detected in {{t:seconds}} s of its seeded simulated demo scene ({{t:5_bursts.total|int}} bursts). Horizontal position is start time, vertical is frequency offset (−10 to +10 MHz), block height is measured bandwidth. You can see two hoppers (top and bottom halves) and a microwave-oven interferer sweeping near the centre.</p>
+    <p>In the simulator, hopper-A hops every 5 ms over 6 channels and hopper-B every 3 ms over 11 channels. All simulator parameters are illustrative: no real product is modelled.</p>
+    <p class="src">Data: docs/presentation/data/trace.json, arrays.bursts (scripts/walkthrough_trace.py, seed 0). Hopper parameters: magnull/sources/demo.py.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-title="How signals are shaped">
+  <h2><small>How links talk · 2</small>How signals are shaped</h2>
+  <div class="visual">
+    <svg viewBox="0 0 1400 520">
+      <g font-size="30">
+        <text x="40" y="50" fill="#f5b301">GFSK</text><text x="40" y="85" font-size="22" fill="#a9a49a">bits as small up/down shifts</text>
+        <path d="M40 180 C80 120,100 120,130 180 S180 240,210 180 S240 100,270 180 S310 260,340 180" stroke="#f5b301" stroke-width="4" fill="none"/>
+        <text x="40" y="270" font-size="24" class="tag" fill="#6fd08c">simulated</text>
+
+        <text x="400" y="50" fill="#4fc3f7">Chirp</text><text x="400" y="85" font-size="22" fill="#a9a49a">a tone that sweeps</text>
+        <path d="M400 230 L700 120" stroke="#4fc3f7" stroke-width="6"/>
+        <text x="400" y="270" font-size="24" fill="#6fd08c">simulated (plain linear chirp)</text>
+        <text x="400" y="305" font-size="24" fill="#b69cff">LoRa: background only</text>
+
+        <text x="790" y="50" fill="#b69cff">OFDM</text><text x="790" y="85" font-size="22" fill="#a9a49a">many slow subcarriers side by side</text>
+        <g fill="#b69cff" opacity=".8">
+          <rect x="790" y="130" width="22" height="100"/><rect x="818" y="130" width="22" height="100"/><rect x="846" y="130" width="22" height="100"/>
+          <rect x="874" y="130" width="22" height="100"/><rect x="902" y="130" width="22" height="100"/><rect x="930" y="130" width="22" height="100"/>
+          <rect x="958" y="130" width="22" height="100"/><rect x="986" y="130" width="22" height="100"/><rect x="1014" y="130" width="22" height="100"/>
+          <rect x="1042" y="130" width="22" height="100"/><rect x="1070" y="130" width="22" height="100"/><rect x="1098" y="130" width="22" height="100"/>
+        </g>
+        <text x="790" y="270" font-size="24" fill="#6fd08c">simulated, simplified</text>
+        <text x="790" y="305" font-size="24" fill="#b69cff">cyclic prefix, pilots: background</text>
+      </g>
+      <text x="40" y="420" font-size="28">MAG_NULL never demodulates: it only measures each burst's <tspan fill="#f5b301">width</tspan>, <tspan fill="#f5b301">length</tspan> and <tspan fill="#f5b301">rhythm</tspan>.</text>
+    </svg>
+  </div>
+  <div class="notes">
+    <p><b>GFSK (Gaussian frequency-shift keying)</b>: send 0 and 1 as slightly lower and higher frequency, with smoothed transitions. Implemented: the simulator's hoppers use it (gfsk() in magnull/sources/simulator.py).</p>
+    <p><b>Chirp</b>: a tone that sweeps across a band, like a slide whistle. The simulator has an illustrative linear FM chirp (ChirpConfig), used only as a never-trained non-drone test emitter. <b>LoRa chirp spread spectrum</b> is background, not implemented in MAG_NULL.</p>
+    <p><b>OFDM (orthogonal frequency-division multiplexing)</b>: many slow subcarriers side by side make one wide, flat signal, typical of video. The simulator's OFDMConfig is simplified: random QPSK on the subcarriers, no cyclic prefix and no pilots. Those two features are background, not implemented.</p>
+    <p>There is also a simulated microwave oven (OvenConfig): a carrier switching at the 50 Hz mains rate and sweeping about 3 MHz. All parameters illustrative.</p>
+    <p class="src">Source: docstrings of FHSSConfig, OFDMConfig, ChirpConfig, OvenConfig in magnull/sources/simulator.py.</p>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" data-title="SDR and IQ samples">
+  <h2><small>From wave to numbers</small>SDR and IQ samples</h2>
+  <div class="row">
+    <div class="visual col">
+      <svg viewBox="0 0 520 520">
+        <circle cx="260" cy="260" r="200" stroke="#2a2a2a" stroke-width="3" fill="none"/>
+        <line x1="40" y1="260" x2="480" y2="260" stroke="#555"/><line x1="260" y1="40" x2="260" y2="480" stroke="#555"/>
+        <line x1="260" y1="260" x2="400" y2="120" stroke="#f5b301" stroke-width="8" stroke-linecap="round"/>
+        <line x1="400" y1="120" x2="400" y2="260" stroke="#4fc3f7" stroke-width="3" stroke-dasharray="8 6"/>
+        <line x1="260" y1="120" x2="400" y2="120" stroke="#4fc3f7" stroke-width="3" stroke-dasharray="8 6"/>
+        <text x="410" y="300" font-size="34" fill="#4fc3f7">I</text><text x="215" y="115" font-size="34" fill="#4fc3f7">Q</text>
+      </svg>
+    </div>
+    <div class="col">
+      <p class="big">A radio that hands the computer <span class="amber">millions of number pairs</span> per second.</p>
+      <p class="muted">{{t:1_source.samples_per_block|int}} samples every {{t:1_source.block_s|ms}} ms · type <span class="mono">{{t:1_source.dtype}}</span></p>
+    </div>
+  </div>
+  <div class="notes">
+    <p>Analogy: a film camera doesn't record motion, it records still frames fast enough to rebuild motion. A <b>software-defined radio (SDR)</b> measures the radio wave millions of times per second, and software does the rest.</p>
+    <p>Each measurement is an <b>IQ sample</b>: two numbers, I (in-phase) and Q (quadrature). Picture the wave as a spinning clock hand: I is how far it points right, Q how far up. Together they give strength and angle, and which way it spins, so a signal above the tuned centre can be told from one below.</p>
+    <p>The radio <b>tunes</b> to a centre frequency (e.g. 2.44 GHz) and shifts it to 0 Hz, so MAG_NULL works with offsets like "−4.5 MHz".</p>
+    <p>Real numbers from the trace: each 50 ms block holds {{t:1_source.samples_per_block|int}} samples of type complex64 (two 32-bit floats, 8 bytes each). The first sample is ({{t:1_source.first_samples.0.0}}, {{t:1_source.first_samples.0.1}}). Hardware formats (8-bit RTL-SDR, 16-bit recordings) are all converted to complex64 on the way in.</p>
+    <p class="src">Source: trace 1_source; conversions cu8_to_complex64 (magnull/sources/base.py), ci16_to_complex64 (magnull/sources/replay.py).</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" data-title="Nyquist and aliasing">
+  <h2><small>Sample rate</small>You only see ±half the sample rate</h2>
+  <div class="visual">
+    <svg viewBox="0 0 1400 440">
+      <line x1="100" y1="250" x2="1300" y2="250" stroke="#555" stroke-width="3"/>
+      <rect x="300" y="150" width="800" height="100" fill="#4fc3f7" opacity=".15" stroke="#4fc3f7" stroke-width="3"/>
+      <text x="700" y="135" text-anchor="middle" font-size="30" fill="#4fc3f7">visible: −10 … +10 MHz at 20 MS/s</text>
+      <g font-size="26" fill="#a9a49a" text-anchor="middle">
+        <text x="300" y="290">−10</text><text x="700" y="290">0</text><text x="1100" y="290">+10</text><text x="1180" y="290">+12</text><text x="380" y="290">−8</text>
+      </g>
+      <line x1="1180" y1="250" x2="1180" y2="170" stroke="#ff6b5e" stroke-width="8"/>
+      <line x1="380" y1="250" x2="380" y2="170" stroke="#ff6b5e" stroke-width="8" stroke-dasharray="10 6"/>
+      <path d="M1170 165 Q 780 30 392 160" stroke="#ff6b5e" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+      <defs><marker id="ar" markerWidth="12" markerHeight="12" refX="6" refY="6" orient="auto"><path d="M0 0 L12 6 L0 12z" fill="#ff6b5e"/></marker></defs>
+      <text x="780" y="380" text-anchor="middle" font-size="32">A 12 MHz tone <tspan fill="#ff6b5e">folds back</tspan> and appears at −8 MHz.</text>
+    </svg>
+  </div>
+  <div class="notes">
+    <p>Analogy: in films, a fast-spinning wheel can look like it turns backwards, because the camera samples too slowly.</p>
+    <p>With complex IQ at sample rate fs, you see frequencies from −fs/2 to +fs/2: the <b>Nyquist</b> range. The simulator runs at 20 MS/s (million samples per second), so it sees −10 to +10 MHz. The Tampere recording is 120 MS/s (±60 MHz). The RTL-SDR defaults to 2.4 MS/s (±1.2 MHz).</p>
+    <p>A signal outside that range does not vanish: it folds back in at the wrong frequency. That is <b>aliasing</b>. A real test in the repo, test_tone_above_nyquist_aliases in tests/test_spectrum.py, feeds a 12 MHz tone into a 20 MS/s spectrum and asserts it appears at −8 MHz (12 − 20). Real receivers filter before sampling to prevent this.</p>
+    <p class="src">Sources: trace 1_source.nyquist_range_hz; tests/test_spectrum.py; docs/results/p5_5_tampere_mambo.md; DEFAULT_RATE_HZ in magnull/sources/rtlsdr_source.py.</p>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-title="FFT and the spectrum">
+  <h2><small>Spectrum</small>The FFT: a prism for radio <span class="tag ill">ILLUSTRATION · NOT A MEASUREMENT</span></h2>
+  <canvas id="ix-fft" class="ix"></canvas>
+  <div class="ixbar"><span>tone frequency</span><input id="fft-k" type="range" min="-60" max="60" step="0.25" value="10"><span>move it: the peak follows</span></div>
+  <div class="notes">
+    <p>Analogy: a prism splits white light into colours; your ear splits a chord into notes. The <b>Fourier transform</b> splits a slice of samples into power per frequency. The <b>FFT (fast Fourier transform)</b> is the fast way to compute it. The result is a <b>spectrum</b>.</p>
+    <p>This toy is conceptual: a single tone (top) and its FFT (bottom). Drag the slider and the peak moves. Between two bins the peak gets slightly lower and wider: that is scalloping loss (background; MAG_NULL does not correct it, because detection is relative).</p>
+    <p>What the real code does (compute_spectrum, magnull/dsp/spectrum.py): take 1024 samples ({{t:2_spectrum.fft_size}}-point FFT, 51.2 µs at 20 MS/s), multiply by a <b>Hann window</b> (fades the edges so strong signals don't smear, "spectral leakage"), FFT, shift 0 Hz to the middle, convert to dB normalised so a full-scale tone reads about 0 dB. Each <b>bin</b> is {{t:2_spectrum.bin_width_hz|int}} Hz wide.</p>
+    <p>Its dB is relative, not dBm: the spectrum isn't calibrated to absolute power. In the trace's first slice the strongest bin was {{t:2_spectrum.peak_db}} dB at {{t:2_spectrum.peak_offset_hz|mhz}} MHz.</p>
+    <p class="src">Source: trace 2_spectrum; test_full_strength_tone_is_near_zero_db (tests/test_spectrum.py).</p>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" data-title="Spectrogram / waterfall">
+  <h2><small>Spectrogram</small>Stack spectra over time: the waterfall <span class="tag sim">SIMULATED</span></h2>
+  <div class="shots"><img src="img/waterfall_marks.png" alt="Waterfall with burst marks" style="max-width:92%"></div>
+  <p class="cap">Frequency across, time down. Each dash is a hop. {{t:3_spectrogram.rows|int}} rows × {{t:3_spectrogram.bins|int}} bins per 50 ms block.</p>
+  <div class="notes">
+    <p>A spectrum is a photo; a <b>spectrogram</b> is a film strip: many spectra stacked in time and drawn as a colour image. The console calls its scrolling version the <b>waterfall</b>. A hopping link becomes a scatter of short dashes.</p>
+    <p>The code (compute_spectrogram, magnull/dsp/spectrogram.py) runs exactly the same windowed FFT on consecutive 1024-sample slices, in one vectorised step. For one 50 ms block: {{t:3_spectrogram.rows|int}} rows of {{t:3_spectrogram.row_duration_s|us}} µs and {{t:3_spectrogram.bins|int}} bins. Each cell is 19.5 kHz × 51.2 µs = exactly 1 Hz·s, which the detector uses to state its minimum burst size.</p>
+    <p>The coloured marks are bursts the detector found, coloured per contact. The console notes that simulated RF is shown in 40× slow motion so individual hops are visible.</p>
+    <p class="src">Source: trace 3_spectrogram; screenshot from the simulated 5-drone scene.</p>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" data-title="Noise floor and SNR">
+  <h2><small>Quiet vs loud</small>Noise floor and SNR</h2>
+  <div class="row">
+    <div class="visual col">
+      <svg viewBox="0 0 700 460">
+        <path d="M20 380 L60 372 L100 385 L140 376 L180 382 L220 300 L235 120 L250 300 L290 378 L330 384 L370 374 L410 381 L450 260 L465 170 L480 260 L520 379 L560 373 L600 386 L680 377" stroke="#f2efe8" stroke-width="3" fill="none"/>
+        <line x1="20" y1="395" x2="680" y2="395" stroke="#777" stroke-width="5"/>
+        <text x="30" y="440" font-size="26" fill="#a9a49a">noise floor (grey)</text>
+        <line x1="270" y1="120" x2="270" y2="395" stroke="#f5b301" stroke-width="3" stroke-dasharray="8 6"/>
+        <text x="285" y="250" font-size="30" fill="#f5b301">SNR</text>
+        <text x="420" y="60" font-size="22" fill="#4fc3f7">sketch, not a measurement</text>
+      </svg>
+    </div>
+    <div class="col">
+      <p class="big">Noise floor = how loud each frequency is when <span class="amber">nobody</span> talks.</p>
+      <p class="muted">Median floor in the first block: {{t:3_spectrogram.noise_floor_median_db}} dB</p>
+    </div>
+  </div>
+  <div class="notes">
+    <p>Analogy: the hum of a room when nobody is talking. To say a voice is loud you need to know how loud "quiet" is.</p>
+    <p>The <b>noise floor</b> is estimated per frequency bin as the 20th percentile of that bin's power over time (estimate_noise_floor). Why a low percentile? A hopper visits any one bin only briefly, so most of the time that bin holds only noise; a low percentile ignores the bursts.</p>
+    <p><b>SNR (signal-to-noise ratio)</b> is how far a signal sits above the noise, in dB. Every detected burst gets an in-band SNR estimate.</p>
+    <p>In the trace's first block the median floor was {{t:3_spectrogram.noise_floor_median_db}} dB and the median of all cells {{t:3_spectrogram.power_median_db}} dB (the floor is lower by design: it's the 20th percentile).</p>
+    <p>This floor is drawn in the console and used by ML features. The detector does NOT use it: CFAR estimates noise locally around every cell (next slide).</p>
+    <p class="src">Source: trace 3_spectrogram; magnull/dsp/spectrogram.py.</p>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" data-title="CFAR detection">
+  <h2><small>Detection</small>CFAR: louder than the neighbours <span class="tag ill">ILLUSTRATION OF MEASURED DATA</span></h2>
+  <canvas id="ix-cfar" class="ix"></canvas>
+  <div class="ixbar"><span>shift threshold</span><input id="cfar-off" type="range" min="-8" max="8" step="0.5" value="0"><span id="cfar-off-v" class="mono">0 dB</span>
+    <span>white: power · grey: floor · amber: threshold · cyan: above · red: pipeline's detections</span></div>
+  <div class="notes">
+    <p>Analogy: in a restaurant you notice a voice because it's louder than the people right around it, not louder than a fixed number. <b>CFAR (constant false-alarm rate)</b> detection does that per spectrogram cell. <b>CA-CFAR (cell-averaging)</b> estimates the local noise as the average of nearby <b>training cells</b>, skipping <b>guard cells</b> right next to the cell so a burst doesn't raise its own threshold.</p>
+    <p>MAG_NULL's numbers: {{t:4_cfar.guard_bins}} guard bins and {{t:4_cfar.train_bins}} training bins on each side, over the cell's row and {{t:4_cfar.train_rows}} rows above and below: {{t:4_cfar.n_training_cells}} training cells. False-alarm probability Pfa = 10⁻⁶ per cell. Threshold multiplier α = N(Pfa^(−1/N) − 1) = {{t:4_cfar.alpha}} ({{t:4_cfar.alpha_db}} dB above the local average). A second, coarse pass handles bursts wider than the guard band (e.g. a 10 MHz OFDM burst).</p>
+    <p>The canvas shows one real spectrogram row from the trace (row {{t:arrays.cfar_row.row}}, the row with the most detections), downsampled to 256 points: its power (white), noise floor (grey) and CFAR threshold (amber). The red marks are where the pipeline actually detected cells. The slider shifts the threshold to show the trade-off: lower finds weaker signals but more noise crossings. Shifted thresholds are an illustration, not the pipeline's setting.</p>
+    <p>In the first block {{t:4_cfar.detected_cell_share_first_block|pct}} % of all cells were detected.</p>
+    <p class="src">Source: trace 4_cfar and arrays.cfar_row; magnull/dsp/detect.py (cfar_alpha, ca_cfar, wide_cfar, WIDEBAND_2G4).</p>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" data-title="Bursts and features">
+  <h2><small>Bursts</small>Join the dots, measure the burst</h2>
+  <div class="row">
+    <div class="visual col">
+      <svg viewBox="0 0 640 480">
+        <g fill="#4fc3f7">
+          <rect x="200" y="100" width="40" height="40"/><rect x="240" y="100" width="40" height="40"/><rect x="280" y="100" width="40" height="40"/>
+          <rect x="200" y="140" width="40" height="40"/><rect x="240" y="140" width="40" height="40"/><rect x="280" y="140" width="40" height="40"/><rect x="320" y="140" width="40" height="40"/>
+          <rect x="200" y="180" width="40" height="40"/><rect x="240" y="180" width="40" height="40"/><rect x="320" y="180" width="40" height="40"/>
+          <rect x="240" y="220" width="40" height="40"/><rect x="280" y="220" width="40" height="40"/>
+        </g>
+        <rect x="190" y="90" width="180" height="180" stroke="#f5b301" stroke-width="4" fill="none" stroke-dasharray="10 6"/>
+        <text x="190" y="310" font-size="26" fill="#f5b301">↔ bandwidth</text><text x="390" y="190" font-size="26" fill="#f5b301">↕ duration</text>
+        <text x="190" y="360" font-size="22" fill="#a9a49a">detected cells → one burst (sketch)</text>
+      </svg>
+    </div>
+    <div class="col">
+      <table class="t">
+        <tr><th>first burst in the trace</th><th></th></tr>
+        <tr><td>duration</td><td class="mono">{{t:5_bursts.example.duration_s|ms}} ms</td></tr>
+        <tr><td>centre</td><td class="mono">{{t:5_bursts.example.centre_offset_hz|mhz}} MHz</td></tr>
+        <tr><td>99 % bandwidth</td><td class="mono">{{t:5_bursts.example.bandwidth_hz|khz}} kHz</td></tr>
+        <tr><td>SNR</td><td class="mono">{{t:5_bursts.example.snr_db}} dB</td></tr>
+      </table>
+      <p class="muted">{{t:5_bursts.total|int}} bursts in {{t:seconds}} s</p>
+    </div>
+  </div>
+  <div class="notes">
+    <p>CFAR marks individual cells. Touching marked cells are grouped into one <b>burst</b>: one continuous transmission. Small gaps are bridged first (a burst near the threshold breaks into fragments), then regions are labelled, and regions under 6 cells (6 Hz·s) are dropped as noise.</p>
+    <p>Each burst is measured: start and end time, <b>99 % bandwidth</b> (the band holding 99 % of its power), centre frequency, peak power, in-band SNR, and its <b>row extent</b> (width at any instant: about the bandwidth for a hop, much smaller for a sweeping carrier).</p>
+    <p>The live pipeline does this block by block and stitches bursts that cross a block edge (BlockDetector).</p>
+    <p>From a sequence of bursts belonging to one emitter we then get features: median hop interval, dwell time, duty cycle, number of channels and frequency span. For the trace's largest contact: hop interval {{t:6_features.sequence_of_largest_confirmed_contact.hop_interval_s|ms}} ms, dwell {{t:6_features.sequence_of_largest_confirmed_contact.dwell_s|ms}} ms, {{t:6_features.sequence_of_largest_confirmed_contact.n_channels}} channels. Medians, so one missed burst doesn't drag the value.</p>
+    <p class="src">Source: trace 5_bursts and 6_features; magnull/dsp/detect.py segment_bursts; magnull/dsp/blocks.py; magnull/dsp/features.py.</p>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" data-title="Where signals come from">
+  <h2><small>Sources</small>Four ways in, one interface <span class="tag real">REAL RECORDING</span></h2>
+  <div class="row">
+    <div class="col" style="flex:.8">
+      <ul class="clean">
+        <li><b>Simulator</b>: known answers <span class="tag sim">SIM</span></li>
+        <li><b>File replay</b>: repeatable</li>
+        <li><b>RTL-SDR</b>: cheap live receiver</li>
+        <li><b>Tampere recording</b>: a real Parrot Mambo drone</li>
+      </ul>
+    </div>
+    <div class="col"><img class="shot" src="img/tampere_replay.png" alt="Tampere replay"></div>
+  </div>
+  <p class="cap">Recording: Vuorenmaa, Marin, Heino, Turunen, Riihonen, "Radio-Frequency Control and Video Signal Recordings of Drones", Zenodo 2020, doi:10.5281/zenodo.4264467, CC BY 4.0.</p>
+  <div class="notes">
+    <p>Every source plugs into one interface (SignalSource) and answers one question: "give me the next N samples". The pipeline never knows where samples came from, which also keeps the simulator's answers out.</p>
+    <p><b>Simulator</b>: illustrative emitters with known ground truth, so detection can be measured. <b>File replay</b>: cu8, ci16, cf32 files or SigMF recordings (an open format: raw samples plus a JSON description), streamed block by block. <b>RTL-SDR</b>: a USB TV stick, receive-only, tuning about 24 to 1766 MHz, so it cannot reach 2.4 GHz drone links.</p>
+    <p><b>Tampere recording</b>: the control link of a Parrot Mambo drone, recorded in an anechoic chamber at Tampere University. 120 MS/s, centre 2.44 GHz, 1 s, 480,000,000 bytes; MD5 verified on download. The screenshot shows the console replaying it at a measured 0.012× real time.</p>
+    <p>Attribution (CC BY 4.0): Miika Vuorenmaa, Jaakko Marin, Mikko Heino, Matias Turunen, Taneli Riihonen. "Radio-Frequency Control and Video Signal Recordings of Drones". Zenodo, 2020. doi:10.5281/zenodo.4264467 (CC BY 4.0).</p>
+    <p class="src">Source: magnull/sources/*; docs/results/p5_5_tampere_mambo.md.</p>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" data-title="Real data fights back">
+  <h2><small>Real RF</small>Real data fights back</h2>
+  <div class="cards" style="--n:3">
+    <div class="card"><h3>DC spike</h3><p>The receiver's own leakage at exactly 0 Hz made fake bursts. <b class="amber">Fix:</b> drop bursts confined to ±50 kHz.</p></div>
+    <div class="card"><h3>Fragments</h3><p>One wide burst split into narrow pieces. <b class="amber">Fix:</b> absorb pieces inside a ≥ 2 MHz burst.</p></div>
+    <div class="card good"><div class="num">884→538</div><h3>bursts</h3><p>contacts 35 → 27 on one real drone, 1 s.</p></div>
+  </div>
+  <div class="notes">
+    <p>The first run on the real recording gave 884 bursts and 35 contacts: far too many for one drone. Four hypotheses were tested.</p>
+    <p><b>H1, DC artefact: supported.</b> A real receiver leaks a little of its own oscillator, which shows up at exactly 0 Hz offset. 277 bursts sat at 0 Hz; 90 % reached at most 43.9 kHz from it. Fix: drop bursts confined to ±50 kHz (real receivers only).</p>
+    <p><b>H2, wideband fragmentation: partly supported.</b> 35 of 74 short narrow bursts (47 %) lay inside a ≥ 2 MHz burst. Fix: absorb fragments overlapping a ≥ 2 MHz burst in time and within 250 kHz of its band.</p>
+    <p><b>H3</b> (weak bursts are missed hops of the strongest contact): not supported. <b>H4</b>: the strongest contact (7.47 ms hops, 35 channels on the 2402 + 2k MHz grid, 1055 kHz wide) is consistent with Bluetooth LE timing; no protocol is claimed.</p>
+    <p>Result: bursts 884 → 538, contacts 35 → 27, confirmed at the end 29 → 22. Still more than one, honestly reported.</p>
+    <p class="src">Source: docs/results/p5_5_tampere_mambo.md ("P5.6 diagnosis", "Before / after"); magnull/dsp/detect.py drop_dc_bursts, absorb_fragments, WIDEBAND_2G4_SDR.</p>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" data-title="Bursts become contacts">
+  <h2><small>Tracking</small>Bursts become contacts</h2>
+  <div class="visual">
+    <svg viewBox="0 0 1400 460">
+      <g font-size="30" text-anchor="middle">
+        <rect x="40" y="170" width="250" height="90" rx="12" fill="#151515" stroke="#a9a49a" stroke-width="3"/><text x="165" y="225">TENTATIVE</text>
+        <rect x="400" y="170" width="250" height="90" rx="12" fill="#151515" stroke="#6fd08c" stroke-width="3"/><text x="525" y="225" fill="#6fd08c">CONFIRMED</text>
+        <rect x="760" y="170" width="250" height="90" rx="12" fill="#151515" stroke="#f5b301" stroke-width="3"/><text x="885" y="225" fill="#f5b301">QUIET</text>
+        <rect x="1120" y="170" width="250" height="90" rx="12" fill="#151515" stroke="#ff6b5e" stroke-width="3"/><text x="1245" y="225" fill="#ff6b5e">LOST</text>
+      </g>
+      <g stroke="#f2efe8" stroke-width="3" fill="none"><path d="M290 215 H395"/><path d="M650 215 H755"/><path d="M1010 215 H1115"/><path d="M885 170 Q 705 70 525 170"/></g>
+      <g font-size="24" fill="#a9a49a" text-anchor="middle">
+        <text x="343" y="300">3 of first 4</text><text x="343" y="330">20 ms looks</text>
+        <text x="705" y="300">silence</text><text x="1063" y="300">2 s</text><text x="705" y="95">new bursts</text>
+      </g>
+      <text x="700" y="420" text-anchor="middle" font-size="30">Same <tspan fill="#f5b301">shape</tspan> + same <tspan fill="#f5b301">rhythm</tspan> → same contact. IDs are never reused.</text>
+    </svg>
+  </div>
+  <div class="notes">
+    <p>Analogy: a radio phone-in with no caller names. You can still sort voices by how they sound and give each a number. Each pile of bursts is a <b>contact</b>, ID like C-0003, never reused.</p>
+    <p><b>Association</b> (deciding which contact a burst joins): a distance test (the "gate") on log bandwidth, log duration, SNR and hop phase, plus a band term so a contact stays in its own channel band. Frequency itself is not a gate term, because a hopper changes frequency every hop. Bursts that overlap in time go to different contacts via the <b>Hungarian method</b> (an algorithm that pairs items at lowest total cost).</p>
+    <p><b>Lifecycle</b>: TENTATIVE until 3 of its first 4 looks (20 ms windows) held a burst, then CONFIRMED; QUIET after a silence of max(5 hop intervals, 0.1 s); LOST after 2 s. 3-of-4 was chosen because with 5 random stray bursts per second for 60 s, 2-of-3 confirmed 5 spurious contacts and 3-of-4 none.</p>
+    <p>In the trace, three contacts confirmed at {{t:7_contacts.alerts.0.t_s}} s, {{t:7_contacts.alerts.1.t_s}} s and {{t:7_contacts.alerts.2.t_s}} s, each with the reason "{{t:7_contacts.alerts.0.reason}}".</p>
+    <p class="src">Source: trace 7_contacts; magnull/tracking/contacts.py (TrackerParams and module docstring).</p>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="slide" data-title="Hop profile">
+  <h2><small>Hop profile</small>Measured rhythm, or "insufficient evidence"</h2>
+  <table class="t">
+    <tr><th>contact</th><th>waveform</th><th>hop interval</th><th>dwell</th><th>channels</th><th>bandwidth</th></tr>
+    <tr><td class="mono">{{t:7_contacts.confirmed.0.id}}</td><td>{{t:7_contacts.confirmed.0.waveform_type}}</td><td class="mono">{{t:7_contacts.confirmed.0.hop_interval_s|ms}} ms</td><td class="mono">{{t:7_contacts.confirmed.0.dwell_s|ms}} ms</td><td class="mono">{{t:7_contacts.confirmed.0.active_channels}}</td><td class="mono">{{t:7_contacts.confirmed.0.median_bandwidth_hz|khz}} kHz</td></tr>
+    <tr><td class="mono">{{t:7_contacts.confirmed.1.id}}</td><td>{{t:7_contacts.confirmed.1.waveform_type}}</td><td class="mono">{{t:7_contacts.confirmed.1.hop_interval_s|ms}} ms</td><td class="mono">{{t:7_contacts.confirmed.1.dwell_s|ms}} ms</td><td class="mono">{{t:7_contacts.confirmed.1.active_channels}}</td><td class="mono">{{t:7_contacts.confirmed.1.median_bandwidth_hz|khz}} kHz</td></tr>
+    <tr><td class="mono">{{t:7_contacts.confirmed.2.id}}</td><td>{{t:7_contacts.confirmed.2.waveform_type}}</td><td class="mono">{{t:7_contacts.confirmed.2.hop_interval_s|ms}} ms</td><td class="mono">{{t:7_contacts.confirmed.2.dwell_s|ms}} ms</td><td class="mono">{{t:7_contacts.confirmed.2.active_channels}}</td><td class="mono">{{t:7_contacts.confirmed.2.median_bandwidth_hz|khz}} kHz</td></tr>
+  </table>
+  <p class="big" style="margin-top:40px">Under <span class="amber">8 bursts</span>: the system says "insufficient evidence" instead of guessing.</p>
+  <div class="notes">
+    <p>For each contact, the <b>hop profile</b>: hop interval = median gap between burst starts; jitter = how far gaps stray from whole multiples of it; stability = share of gaps within 10 % of a multiple; channels = centre frequencies clustered at half the median bandwidth; <b>dwell</b> = how long each hop lasts; <b>duty cycle</b> = dwell ÷ hop interval.</p>
+    <p>Below 8 bursts (MIN_BURSTS_FOR_PROFILE) it reports "insufficient evidence" rather than a number.</p>
+    <p>A <b>waveform type</b> comes from simple rules in order: swept (width at any instant under 15 % of total bandwidth) → swept_interferer; median bandwidth ≥ 2 MHz → wideband_ofdm (an assumption from width alone, nothing is demodulated); ≥ 3 channels → narrowband_hopper; 1 channel → fixed_carrier. Thresholds illustrative.</p>
+    <p>Table values are pipeline output from the trace. Separately, the evaluation step compares them with the simulator's truth: 5.018 vs 5.0 ms and 3.021 vs 3.0 ms hop intervals; purity {{t:10_evaluation.association.purity}} and completeness {{t:10_evaluation.association.completeness}} (no contact mixed emitters, no emitter split). That comparison is labelled EVALUATION and never feeds the pipeline.</p>
+    <p class="src">Source: trace 7_contacts and 10_evaluation; magnull/tracking/profile.py.</p>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="slide" data-title="Console: globe and layers">
+  <h2><small>Console tour · 1</small>The map: where the sensor is <span class="tag sim">SIMULATED</span></h2>
+  <div class="shots"><img src="img/globe_layers.png" alt="Globe with layers legend" style="max-width:80%"></div>
+  <p class="cap">Zones are illustrative (DGCA Digital Sky terms, not official data). Truth tracks stay hidden by default.</p>
+  <div class="notes">
+    <p>The map is a CesiumJS 3D globe. It shows the sensor site, the India border (Natural Earth, India point of view) and illustrative airspace zones using DGCA Digital Sky terms: red no-fly, yellow permission needed, green open. The legend states "ILLUSTRATIVE — not official Digital Sky data".</p>
+    <p>No drone positions are drawn from RF: one receiver can't locate an emitter. The SIMULATOR badge explains that truth tracks are hidden unless the evaluation overlay is switched on (slide 29).</p>
+  </div>
+</section>
+
+<!-- 21 -->
+<section class="slide" data-title="Console: spectrum and waterfall">
+  <h2><small>Console tour · 2</small>Spectrum and waterfall <span class="tag sim">SIMULATED</span></h2>
+  <div class="shots" style="flex-direction:column;gap:18px">
+    <img src="img/spectrum.png" alt="Spectrum panel" style="max-width:85%;max-height:300px">
+    <img src="img/waterfall_marks.png" alt="Waterfall panel" style="max-width:85%;max-height:300px">
+  </div>
+  <div class="notes">
+    <p>Top: the live spectrum, power in dB against offset in MHz (orange) over the percentile noise floor (grey). Bottom: the waterfall, newest at the top, with burst marks coloured by contact.</p>
+    <p>The browser receives these about 10 times per second over a WebSocket from the FastAPI backend (magnull/api/app.py, /ws/live). Simulated RF is slowed 40× for display.</p>
+  </div>
+</section>
+
+<!-- 22 -->
+<section class="slide" data-title="Console: contacts and inspector">
+  <h2><small>Console tour · 3</small>Contacts and the inspector <span class="tag sim">SIMULATED</span></h2>
+  <div class="shots">
+    <img src="img/contacts_rail.png" alt="Contacts rail">
+    <img src="img/inspector.png" alt="Inspector" style="max-width:30%">
+  </div>
+  <div class="notes">
+    <p>Left: the contacts rail, one row per contact: ID, state ("Tracking" when confirmed, "Acquiring" when tentative), measured waveform, band offset, last heard. Its caption: "From RF measurements only".</p>
+    <p>Right: the inspector for one contact: state and waveform with the reason; "Confidence: not available — sim-trained model, offline only" (slide 28 explains why); RF evidence (centre, span, bandwidth, SNR); hop profile with its method in words; the transparent risk score.</p>
+  </div>
+</section>
+
+<!-- 23 -->
+<section class="slide" data-title="Console: per-contact RF views">
+  <h2><small>Console tour · 4</small>One contact's RF fingerprint <span class="tag sim">SIMULATED</span></h2>
+  <div class="shots"><img src="img/contact_hop_view.png" alt="Per-contact RF views" style="max-width:85%"></div>
+  <div class="notes">
+    <p>For the selected contact: hop pattern (each dot one burst, frequency against time), channel occupancy (how often each channel was used), hop-interval histogram, SNR over time, and a fingerprint plot of every contact by bandwidth and duration with the selected one ringed. Each contact forms its own cluster: that "shape" is what the tracker relies on.</p>
+    <p>Source: ui/src/contactViews.ts; one burst table from /contacts/{id}.</p>
+  </div>
+</section>
+
+<!-- 24 -->
+<section class="slide" data-title="Console: alerts and Live RF">
+  <h2><small>Console tour · 5</small>Alerts and the Live RF tab <span class="tag sim">SIMULATED</span></h2>
+  <div class="shots" style="flex-direction:column;gap:20px">
+    <img src="img/alerts_strip.png" alt="Alerts strip" style="max-width:90%;max-height:60px">
+    <img src="img/live_rf_tab.png" alt="Live RF tab" style="max-height:520px">
+  </div>
+  <div class="notes">
+    <p>The alerts strip: newest first, each naming its contact and reason (new confirmed contact, quiet, lost, hop-profile change, swarm, RF silence).</p>
+    <p>The Live RF tab: switch between simulator, RTL-SDR and replay file, tune, load the recording preset. The solid ring is a fixed 6 km watch area labelled "not a detection range"; the dashed cyan circle is a free-space ESTIMATE for an assumed emitter, with no terrain. One receiver, so "position unknown".</p>
+  </div>
+</section>
+
+<!-- 25 -->
+<section class="slide" data-title="Operator layer">
+  <h2><small>Operator layer</small>Every point of the score is visible</h2>
+  <div class="row">
+    <div class="col">
+      <table class="t">
+        <tr><th>term · {{t:8_risk.contacts.1.id}}</th><th>value × weight</th><th>points</th></tr>
+        <tr><td>drone-like waveform</td><td class="mono">{{t:8_risk.contacts.1.terms.drone_like_waveform.0}} × 0.30</td><td class="mono">{{t:8_risk.contacts.1.terms.drone_like_waveform.2}}</td></tr>
+        <tr><td>hop regularity</td><td class="mono">{{t:8_risk.contacts.1.terms.hop_regularity.0}} × 0.15</td><td class="mono">{{t:8_risk.contacts.1.terms.hop_regularity.2}}</td></tr>
+        <tr><td>persistence</td><td class="mono">{{t:8_risk.contacts.1.terms.persistence.0}} × 0.15</td><td class="mono">{{t:8_risk.contacts.1.terms.persistence.2}}</td></tr>
+        <tr><td>rising power</td><td class="mono">{{t:8_risk.contacts.1.terms.rising_power.0}} × 0.15</td><td class="mono">{{t:8_risk.contacts.1.terms.rising_power.2}}</td></tr>
+        <tr><td>signal strength</td><td class="mono">{{t:8_risk.contacts.1.terms.signal_strength.0}} × 0.10</td><td class="mono">{{t:8_risk.contacts.1.terms.signal_strength.2}}</td></tr>
+        <tr><td>swarm context</td><td class="mono">{{t:8_risk.contacts.1.terms.swarm_context.0}} × 0.15</td><td class="mono">{{t:8_risk.contacts.1.terms.swarm_context.2}}</td></tr>
+        <tr><td><b>score</b></td><td></td><td class="mono amber"><b>{{t:8_risk.contacts.1.score}}</b></td></tr>
+      </table>
+    </div>
+    <div class="col" style="flex:.7">
+      <ul class="clean"><li>Weights illustrative, <b>not a classification</b></li><li>Swarm and RF-silence rules</li><li>Allowlist by RF fingerprint</li><li>Workflow: NEW → … → CLOSED</li></ul>
+    </div>
+  </div>
+  <div class="notes">
+    <p>Analogy: a triage nurse who writes down why a patient should be seen soon, follows a fixed procedure, and logs every step.</p>
+    <p><b>Transparent risk score</b>: six named terms, each 0 to 1 from the contact's own measurements, times a weight; weights sum to 1; shown out of 100. Weights are illustrative, not calibrated, and the score is not a classification. Numbers here are from the trace (swarm context is 0 because the trace runs the score outside the ops service; in the console the same kind of contact shows 66 with swarm 15).</p>
+    <p><b>Alert rules</b>: one grouped swarm alert when at least 3 drone-like contacts are confirmed at once; "RF silence after rising power" (a heuristic, not evidence of intent).</p>
+    <p><b>Allowlist</b>: match known friendly emitters by RF fingerprint (band, hop interval, bandwidth), never by identity. Their alerts are suppressed and recorded as suppressed.</p>
+    <p><b>Workflow</b>: NEW → ACKNOWLEDGED → CLASSIFIED → DISPOSITION → CLOSED. Classification is the operator's judgement (friendly / unknown / suspicious), never the pipeline's. Disposition uses CISA's three tiers for UAS at critical infrastructure (log it; document and monitor; report to law enforcement).</p>
+    <p class="src">Source: trace 8_risk; magnull/ops/risk.py WEIGHTS; magnull/ops/rules.py; magnull/ops/workflow.py.</p>
+  </div>
+</section>
+
+<!-- 26 -->
+<section class="slide" data-title="History, export, evidence">
+  <h2><small>Record keeping</small>History, export, evidence <span class="tag sim">SIMULATED</span></h2>
+  <div class="shots">
+    <img src="img/history_slider.png" alt="History slider" style="max-width:62%">
+    <img src="img/workflow_log.png" alt="Workflow and action log" style="max-width:30%">
+  </div>
+  <div class="notes">
+    <p><b>History</b>: everything is stored in SQLite (data/magnull.db): sessions, contacts, one snapshot per contact per second, bursts, alerts, operator actions, evidence and allowlist. The history slider replays contact state from it. Spectrum and waterfall stay live, because raw IQ isn't stored except as evidence clips.</p>
+    <p><b>Export</b>: CSV or JSON for contacts, bursts, alerts, actions and evidence.</p>
+    <p><b>Evidence</b>: when an alert fires, ±0.02 s of raw IQ around it is saved as a SigMF file; its <b>SHA-256</b> hash (a fingerprint of the file's bytes) goes into the file's metadata and the database, so anyone can re-hash it later and prove it wasn't altered. Rate-limited: one per contact per 10 s, at most 100 files.</p>
+    <p>Right: the workflow panel after pressing Acknowledge, with the logged action line.</p>
+    <p class="src">Source: magnull/ops/store.py; magnull/ops/evidence.py (EvidenceRecorder defaults).</p>
+  </div>
+</section>
+
+<!-- 27 -->
+<section class="slide" data-title="Machine learning">
+  <h2><small>Machine learning</small>A classifier trained on the simulator</h2>
+  <div class="cards" style="--n:3">
+    <div class="card"><h3>Data</h3><p>96 simulated sessions, 4 illustrative families. Split by <b>session</b>, never by burst.</p></div>
+    <div class="card"><h3>Model</h3><p>Gradient-boosted trees on 12 measured features.</p></div>
+    <div class="card"><h3>Calibration</h3><p>"0.8 sure" should be right 80 % of the time. ECE 0.072 → 0.020.</p></div>
+  </div>
+  <div class="notes">
+    <p>Goal: a finer label than "hopper", with an honest confidence. Phase P8a.</p>
+    <p><b>Data</b>: simulator only, labelled "sim-trained". Four illustrative families: fhss_fast, fhss_slow, ofdm_video, oven, not real drone models or protocols. 96 sessions: 76 for cross-validation, 20 frozen as a test set. Labels come from simulator truth inside magnull/eval/, the only place allowed to read it.</p>
+    <p><b>Grouped evaluation</b>: bursts from one session are near-copies, so a random split would leak them across train and test and inflate the score. Every split is by session (group_kfold; check_disjoint raises LeakError otherwise).</p>
+    <p><b>Features</b>: 6 from the burst itself (log bandwidth, log duration, SNR, extent ratio, spectral flatness, kurtosis) and 6 from neighbouring similar bursts (hop interval, jitter, duty cycle, channels, span, window used).</p>
+    <p><b>Model</b>: gradient-boosted trees (many small decision trees, each correcting the last). Compared against a rule baseline and a small CNN.</p>
+    <p><b>Calibration</b> adjusts confidences so they match accuracy. Eight variants were compared; sigmoid calibration was chosen on cross-validation only. ECE (expected calibration error) went 0.072 → 0.020.</p>
+    <p class="src">Source: docs/results/p8_classification.json (training_data, sessions, variants_cv, cv.calibration); magnull/ml/*.</p>
+  </div>
+</section>
+
+<!-- 28 -->
+<section class="slide" data-title="Honest results">
+  <h2><small>Honest results</small>Works on the simulator. <span class="red">Fails on real RF.</span></h2>
+  <div class="cards" style="--n:4">
+    <div class="card good"><div class="num">0.869</div><h3>test accuracy</h3><p>simulated, 20 held-out sessions</p></div>
+    <div class="card bad"><div class="num">3.4 %</div><h3>rejected</h3><p>of 538 real Tampere bursts. Right answer: all "unknown"</p></div>
+    <div class="card bad"><div class="num">0.91</div><h3>median confidence</h3><p>on that real drone, wrongly</p></div>
+    <div class="card bad"><div class="num">2,254</div><h3>false contacts / h</h3><p>on a pulsed carrier (non-drone)</p></div>
+  </div>
+  <p class="big" style="margin-top:30px">So the console <b>does not run it</b> on live RF. Fix: <span class="amber">P8b, real labelled data.</span></p>
+  <div class="notes">
+    <p>Analogy: a child taught birds only from cartoons aces a cartoon quiz, then confidently calls a real sparrow a "cartoon robin".</p>
+    <p><b>On the simulator</b>: grouped 5-fold CV accuracy 0.859 ± 0.039 (macro-F1 0.864 ± 0.030); frozen test set 0.869.</p>
+    <p><b>Open set</b> (can it say "unknown"?): with one family hidden from training, only 9.4 % (fhss_slow), 12.9 % (fhss_fast), 28.0 % (ofdm_video) and 35.5 % (oven) of the hidden family's bursts were rejected, at 4–5 % false rejection of known bursts. Threshold τ = 0.5073.</p>
+    <p><b>Real RF</b>, the Tampere Parrot Mambo recording: the correct behaviour is "reject as unknown". Only 3.35 % of 538 bursts were rejected; 442 were called fhss_fast, 46 ofdm_video, 17 oven, 15 fhss_slow; median confidence 0.91; all 22 contacts with ≥ 5 bursts were accepted. The model does not generalise from the simulator to this real recording.</p>
+    <p><b>False alarms</b> (2.5 h per scenario): receiver noise only gave 0 bursts and 0 contacts (95 % upper bound 1.2 per hour). A narrow pulsed carrier gave 5,636 of 6,517 contacts labelled as a drone family: 2,254 per hour.</p>
+    <p><b>Plan</b>: P8b trains and evaluates on real recordings (DroneDetect, grouped by recording), adds real non-drone classes and a better unknown score. A first simulated-side fix (non-drone classes plus a feature-space distance score) is in the code; its results are not produced yet, so no number is shown for it.</p>
+    <p class="src">Source: docs/results/p8_classification.json, p8_openset.json, p8_openset_real.json, p8_false_alarms.json.</p>
+  </div>
+</section>
+
+<!-- 29 -->
+<section class="slide" data-title="How we know it works">
+  <h2><small>Verification</small>The answer key is fenced off <span class="tag sim">SIMULATED</span></h2>
+  <div class="row">
+    <div class="col" style="flex:.8">
+      <ul class="clean">
+        <li>Sources return <b>samples only</b></li>
+        <li>Only <span class="mono">magnull/eval/</span> reads truth</li>
+        <li>Tests fail if pipeline code peeks</li>
+        <li>Every number links to a results file + git commit</li>
+      </ul>
+    </div>
+    <div class="col"><img class="shot" src="img/eval_overlay.png" alt="Evaluation overlay"></div>
+  </div>
+  <div class="notes">
+    <p>Analogy: a driving examiner with a checklist, whose notes the student never sees.</p>
+    <p><b>Ground truth</b> is what the simulator really transmitted. If the pipeline could see it, results would look perfect and mean nothing on real RF (the old v1 prototype made exactly this mistake). So: sources return IQ only; truth sits behind separate accessors; tests/test_truth_isolation.py fails if detection, features or tracking import the simulator, or if anything outside magnull/eval/ calls truth accessors.</p>
+    <p>On screen, truth appears only behind the opt-in "Evaluation overlay (simulator only)", labelled "SIMULATION TRUTH — NOT RF GEOLOCATION". The backend only builds it for the simulator source.</p>
+    <p>Every module has pytest tests comparing against truth with stated tolerances (e.g. contact purity and completeness ≥ 0.95 at 10 dB, hop interval within 5 %). Detection vs SNR: probability of detection 0.36 at 2 dB, 0.84 at 3 dB, 1.0 from 4 dB, with 0 false bursts in 13 s, white noise only. CI runs the tests on every push.</p>
+    <p class="src">Source: tests/test_truth_isolation.py; tests/test_tracking.py; docs/results/detection_pd_vs_snr.json; magnull/api/live.py.</p>
+  </div>
+</section>
+
+<!-- 30 -->
+<section class="slide" data-title="The whole pipeline">
+  <h2><small>End to end</small>The whole pipeline</h2>
+  <div class="visual">
+    <svg viewBox="0 0 1420 520">
+      <defs><marker id="a2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#f5b301"/></marker></defs>
+      <g font-size="24" text-anchor="middle">
+        <rect x="10" y="60" width="190" height="120" rx="10" fill="#151515" stroke="#4fc3f7" stroke-width="3"/><text x="105" y="110">Sources</text><text x="105" y="145" font-size="18" fill="#a9a49a">sim · file · SDR</text>
+        <rect x="250" y="60" width="190" height="120" rx="10" fill="#151515" stroke="#f2efe8" stroke-width="3"/><text x="345" y="110">Spectrogram</text><text x="345" y="145" font-size="18" fill="#a9a49a">Hann FFT</text>
+        <rect x="490" y="60" width="190" height="120" rx="10" fill="#151515" stroke="#f2efe8" stroke-width="3"/><text x="585" y="110">CFAR</text><text x="585" y="145" font-size="18" fill="#a9a49a">fine + wide</text>
+        <rect x="730" y="60" width="190" height="120" rx="10" fill="#151515" stroke="#f2efe8" stroke-width="3"/><text x="825" y="110">Bursts</text><text x="825" y="145" font-size="18" fill="#a9a49a">bw · dur · SNR</text>
+        <rect x="970" y="60" width="190" height="120" rx="10" fill="#151515" stroke="#f2efe8" stroke-width="3"/><text x="1065" y="110">Contacts</text><text x="1065" y="145" font-size="18" fill="#a9a49a">gate · 3-of-4</text>
+        <rect x="1210" y="60" width="200" height="120" rx="10" fill="#151515" stroke="#6fd08c" stroke-width="3"/><text x="1310" y="110">Operator</text><text x="1310" y="145" font-size="18" fill="#a9a49a">risk · workflow</text>
+        <rect x="1210" y="300" width="200" height="110" rx="10" fill="#151515" stroke="#6fd08c" stroke-width="3"/><text x="1310" y="350">API → console</text><text x="1310" y="385" font-size="18" fill="#a9a49a">FastAPI · Cesium</text>
+        <rect x="730" y="300" width="190" height="110" rx="10" fill="#151515" stroke="#b69cff" stroke-width="3" stroke-dasharray="8 6"/><text x="825" y="350" fill="#b69cff">ML (offline)</text><text x="825" y="385" font-size="18" fill="#a9a49a">not on live RF</text>
+        <rect x="250" y="300" width="300" height="110" rx="10" fill="#151515" stroke="#ff6b5e" stroke-width="3" stroke-dasharray="8 6"/><text x="400" y="350" fill="#ff6b5e">eval: only reader of truth</text><text x="400" y="385" font-size="18" fill="#a9a49a">simulator only</text>
+      </g>
+      <g stroke="#f5b301" stroke-width="3" marker-end="url(#a2)">
+        <line x1="200" y1="120" x2="246" y2="120"/><line x1="440" y1="120" x2="486" y2="120"/><line x1="680" y1="120" x2="726" y2="120"/>
+        <line x1="920" y1="120" x2="966" y2="120"/><line x1="1160" y1="120" x2="1206" y2="120"/><line x1="1310" y1="180" x2="1310" y2="296"/>
+      </g>
+      <g stroke="#777" stroke-width="2" stroke-dasharray="6 6" fill="none"><path d="M825 180 V296"/><path d="M105 180 V355 H246"/></g>
+      <text x="710" y="490" text-anchor="middle" font-size="26" fill="#a9a49a">solid: live pipeline, each stage fed only by the previous one · dashed: offline / simulator-only</text>
+    </svg>
+  </div>
+  <div class="notes">
+    <p>One picture of everything. Solid arrows are the live pipeline, each stage consuming only the previous stage's output: sources → spectrogram → CFAR detection → bursts → contacts (tracker, hop profile, waveform rules) → operator layer (risk, rules, allowlist, workflow, SQLite, evidence) → FastAPI + WebSocket → React/Cesium console.</p>
+    <p>Dashed paths: the machine-learning classifier runs offline only (it is not trusted on live RF), and the evaluation module is the only code allowed to read simulator truth, with its output always labelled.</p>
+    <p class="src">Source: package layout in CLAUDE.md; magnull/api/live.py Pipeline.</p>
+  </div>
+</section>
+
+<!-- 31 -->
+<section class="slide" data-title="Limits and roadmap">
+  <h2><small>What's next</small>Limits and roadmap</h2>
+  <table class="t">
+    <tr><th>limit today</th><th>next</th></tr>
+    <tr><td>Classifier trained only on simulated signals</td><td class="amber">P8b · real data, non-drone classes, better "unknown"</td></tr>
+    <tr><td>One receiver: no position</td><td class="amber">P9 · multi-sensor geolocation, always with uncertainty</td></tr>
+    <tr><td>Free-space coverage only</td><td class="amber">P10 · terrain, viewshed, diffraction</td></tr>
+    <tr><td>0.013× real time at 120 MS/s</td><td class="muted">faster FFT / compiled DSP</td></tr>
+    <tr><td>Simulated channel: white noise only</td><td class="muted">real recordings</td></tr>
+  </table>
+  <div class="notes">
+    <p>Overclaiming in counter-drone work is dangerous, so limits are stated with evidence.</p>
+    <p>The classifier fails on real RF (slide 28). One receiver can't locate an emitter: the console shows "position unknown" with the reason; P9 adds a simulated multi-sensor network with TDoA/AoA (time and angle differences), a Kalman filter and uncertainty ellipses. Coverage is free-space only; P10 adds SRTM terrain, viewshed, Fresnel zones and ITU diffraction. The pure-Python pipeline runs at 0.013× real time at 120 MS/s (1 s of signal in 75.7 s). Simulated results use white Gaussian noise only, with no fading or multipath. The Tampere recording still gives 27 contacts for one drone.</p>
+    <p>Never, by design: transmit, jam, use targeting language, or decode DJI DroneID.</p>
+    <p class="src">Source: CLAUDE.md roadmap; docs/results/p5_5_tampere_mambo.md; detection_pd_vs_snr.json channel field.</p>
+  </div>
+</section>
+
+<!-- 32 -->
+<section class="slide" data-title="Glossary">
+  <h2><small>Glossary</small>Words in one line</h2>
+  <div class="gloss">
+    <p><b>Aliasing</b>: a signal outside the visible range folds back at the wrong frequency.</p>
+    <p><b>Bandwidth (99 %)</b>: width of the band holding 99 % of a burst's power.</p>
+    <p><b>Bin</b>: one frequency slot of an FFT.</p>
+    <p><b>Burst</b>: one continuous transmission found by the detector.</p>
+    <p><b>Calibration</b>: making "80 % sure" right 80 % of the time.</p>
+    <p><b>CFAR</b>: flag a cell if it's much louder than its neighbours' average.</p>
+    <p><b>Contact</b>: bursts believed to come from one transmitter.</p>
+    <p><b>dB / dBm</b>: log power ratio / power relative to 1 mW.</p>
+    <p><b>DC spike</b>: a receiver's own leakage at exactly 0 Hz.</p>
+    <p><b>Duty cycle</b>: share of each hop the transmitter is on.</p>
+    <p><b>Dwell</b>: how long a hopper stays on one channel.</p>
+    <p><b>FFT</b>: turns samples into power per frequency.</p>
+    <p><b>FHSS</b>: frequency hopping between channels on a schedule.</p>
+    <p><b>GFSK</b>: bits as smooth small frequency shifts.</p>
+    <p><b>Ground truth</b>: what the simulator really sent; only eval reads it.</p>
+    <p><b>Guard / training cells</b>: skipped / averaged neighbours in CFAR.</p>
+    <p><b>Hop interval</b>: time between hop starts.</p>
+    <p><b>IQ sample</b>: one measurement as two numbers (I, Q).</p>
+    <p><b>Noise floor</b>: power level when nothing transmits.</p>
+    <p><b>Nyquist</b>: complex IQ shows ±half the sample rate.</p>
+    <p><b>OFDM</b>: many slow subcarriers side by side; wide signal.</p>
+    <p><b>Open set</b>: being able to answer "unknown".</p>
+    <p><b>Passive</b>: listens only, never transmits.</p>
+    <p><b>SDR</b>: a radio whose processing is done in software.</p>
+    <p><b>SigMF</b>: open IQ recording format with a JSON description.</p>
+    <p><b>SNR</b>: how far a signal sits above the noise.</p>
+    <p><b>Spectrogram / waterfall</b>: spectra stacked over time.</p>
+  </div>
+  <div class="notes">
+    <p>Each term is defined where it first appears in the notes; this slide is the quick reference.</p>
+  </div>
+</section>
+
+<!-- 33 -->
+<section class="slide" data-title="Questions and attribution">
+  <div class="center">
+    <h1>Questions?</h1>
+    <p class="lead">Passive · receive-only · honest about what it can't know.</p>
+    <p class="muted" style="font-size:22px;max-width:1300px;margin-top:50px">Real recording: Miika Vuorenmaa, Jaakko Marin, Mikko Heino, Matias Turunen, Taneli Riihonen. "Radio-Frequency Control and Video Signal Recordings of Drones". Zenodo, 2020. <a style="color:#4fc3f7" href="https://doi.org/10.5281/zenodo.4264467">https://doi.org/10.5281/zenodo.4264467</a> · <a style="color:#4fc3f7" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Map: Natural Earth. MAG_NULL is Apache-2.0.</p>
+  </div>
+  <div class="notes">
+    <p>Good questions to expect: Can it read a serial number? (No: no decoding.) Why not use the classifier? (It fails on real RF, measured.) What stops simulator answers leaking in? (IQ-only sources plus tests.) What's next? (Real labelled data, P8b.)</p>
+    <p>Every number in this deck comes from code constants, docs/results/*.json, or docs/presentation/data/trace.json produced by scripts/walkthrough_trace.py; each slide's notes name the source.</p>
+  </div>
+</section>

@@ -1,0 +1,26 @@
+{
+  "command": "python -m scripts.capture_walkthrough",
+  "seed": 0,
+  "scene": "5",
+  "viewport": [
+    1600,
+    1000
+  ],
+  "source": "simulator (seeded) unless the name says replay",
+  "captured": [
+    "alerts_strip",
+    "console_overview",
+    "contact_hop_view",
+    "contacts_rail",
+    "eval_overlay",
+    "globe_layers",
+    "history_slider",
+    "inspector",
+    "live_rf_tab",
+    "spectrum",
+    "tampere_replay",
+    "waterfall_marks",
+    "workflow_log"
+  ],
+  "missing": {}
+}
