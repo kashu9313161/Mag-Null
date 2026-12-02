@@ -13,6 +13,7 @@ dependencies = ["numpy", "scipy", "matplotlib", "fastapi", "uvicorn[standard]", 
 
 [project.optional-dependencies]
 cnn = ["torch"]                    # P8 CNN on spectrogram patches: pip install .[cnn]
+shots = ["playwright"]             # walkthrough screenshots: scripts/capture_walkthrough.py
 
 [tool.setuptools.packages.find]
 include = ["magnull*"]
