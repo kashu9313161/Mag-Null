@@ -17,6 +17,8 @@ RTL-SDR.
 
 *The seeded demo scene (`python -m scripts.demo`): 8 contacts measured from simulated RF. The selected hopper shows a 3.02 ms hop interval on 12 channels, measured rather than labelled. Captured headless with Edge.*
 
+**New to drones or radio?** The [walkthrough](docs/walkthrough/README.md) teaches the whole pipeline from zero, stage by stage, with console screenshots.
+
 ## Architecture
 
 ```mermaid
