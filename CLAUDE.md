@@ -76,6 +76,6 @@ Plan from P5 onward: `docs/PLAN.md` (supersedes the old P5-P10 list).
 - [ ] P8b real data (DroneDetect, grouped by recording) + non-drone classes + better unknown score; ONNX
 - [ ] P9 Multi-sensor geolocation (simulated network): TDoA/AoA, EKF, uncertainty ellipses, zones
 - [ ] P10 Terrain-aware coverage: SRTM, viewshed, Fresnel, ITU diffraction
-- [ ] P11 Ship: README with real metrics, architecture diagram, requirements, model card, demo video
+- [ ] P11 Ship (done early, before P9/P10): README with sourced metrics + Mermaid diagram, docs/REQUIREMENTS.md, docs/MODEL_CARD.md, CI (pytest + UI typecheck/test/build), seeded `python -m scripts.demo` + docs/DEMO.md, Apache-2.0. Still open: README screenshots (docs/images/), 2-minute video, push
 
 Update this checklist when a phase is completed.

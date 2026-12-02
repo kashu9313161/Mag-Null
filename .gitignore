@@ -16,3 +16,21 @@ ui/.env.*
 
 # Claude Code local config
 .claude/
+
+# Models, recordings and large binaries live in data/ (above); never commit them elsewhere
+*.pkl
+*.onnx
+*.pt
+*.pth
+*.npz
+*.sigmf-data
+*.cu8
+*.ci16
+*.cf32
+*.iq
+# Local environment, logs, OS files
+.env
+*.log
+.DS_Store
+Thumbs.db
+ui/coverage/

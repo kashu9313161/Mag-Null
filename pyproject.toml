@@ -1,11 +1,12 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]   # SPDX "license" string
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "magnull"
 version = "0.1.0"
 requires-python = ">=3.11"
+license = "Apache-2.0"
 dependencies = ["numpy", "scipy", "matplotlib", "fastapi", "uvicorn[standard]", "httpx",
                 "pyrtlsdr[lib]",   # RTL-SDR (receive only); [lib] bundles librtlsdr DLLs
                 "scikit-learn"]    # P8 gradient-boosted trees baseline

@@ -47,3 +47,13 @@ def test_starts_on_simulator_and_survives_replay_round_trip(tmp_path):
         with c.websocket_connect("/ws/live") as ws:
             frame = Frame.model_validate_json(ws.receive_text())
     assert len(frame.spectrum_db) == 256
+
+
+def test_demo_command_seeds_the_simulator_backend(monkeypatch):
+    from scripts.demo import backend_env
+    env = backend_env(seed=3, scene="1", base={})
+    assert env == {"MAGNULL_SOURCE": "simulator", "MAGNULL_SCENE": "1", "MAGNULL_SEED": "3"}
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    cfg = LiveConfig.from_env()
+    assert cfg.seed == 3 and cfg.startup.kind == "simulator" and cfg.startup.scene == "1"

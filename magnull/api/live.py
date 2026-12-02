@@ -63,7 +63,8 @@ class LiveConfig:
 
     @classmethod
     def from_env(cls) -> "LiveConfig":
-        """Site from MAGNULL_SITE_LAT/_LON/_ALT; startup source from MAGNULL_SOURCE etc."""
+        """Site from MAGNULL_SITE_LAT/_LON/_ALT; startup source from MAGNULL_SOURCE etc.;
+        simulator seed from MAGNULL_SEED (default 0: the same scene every run)."""
         env = os.environ.get
         site = Site(lat=float(env("MAGNULL_SITE_LAT", DEFAULT_SITE.lat)),
                     lon=float(env("MAGNULL_SITE_LON", DEFAULT_SITE.lon)),
@@ -78,7 +79,8 @@ class LiveConfig:
             gain_db=None if gain == "auto" else float(gain),
             path=env("MAGNULL_REPLAY_PATH"),
             scene=env("MAGNULL_SCENE", "5"))
-        return cls(site=site, startup=spec, data_dir=Path(env("MAGNULL_DATA_DIR", "data")))
+        return cls(site=site, startup=spec, data_dir=Path(env("MAGNULL_DATA_DIR", "data")),
+                   seed=int(env("MAGNULL_SEED", 0)))
 
 
 def open_source(spec: SourceSpec, cfg: LiveConfig) -> SignalSource:

@@ -1,0 +1,231 @@
+{
+  "what": "probability of detection vs in-band SNR, one illustrative GFSK hopper (simulated)",
+  "channel": "AWGN only: no fading, multipath, or adjacent-channel interference",
+  "detector": "magnull.dsp.detect.detect_bursts defaults (CA-CFAR, Pfa 1e-6), 20 MS/s",
+  "emitter": {
+    "channels": 16,
+    "span_hz": 16000000.0,
+    "hop_interval_s": 0.005,
+    "duty": 0.8,
+    "symbol_rate": 500000.0,
+    "illustrative": true
+  },
+  "scene": {
+    "duration_s": 0.1,
+    "seeds": 5
+  },
+  "match_rule": "a true hop is detected if a burst overlaps it in time with its centre inside the hop's band",
+  "lowest_snr_with_pd_at_least_0_9_db": 4.0,
+  "points": [
+    {
+      "snr_db": -5.0,
+      "hops": 100,
+      "detected": 0,
+      "pd": 0.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": -4.0,
+      "hops": 100,
+      "detected": 0,
+      "pd": 0.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": -3.0,
+      "hops": 100,
+      "detected": 0,
+      "pd": 0.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": -2.0,
+      "hops": 100,
+      "detected": 0,
+      "pd": 0.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": -1.0,
+      "hops": 100,
+      "detected": 0,
+      "pd": 0.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 0.0,
+      "hops": 100,
+      "detected": 0,
+      "pd": 0.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 1.0,
+      "hops": 100,
+      "detected": 2,
+      "pd": 0.02,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 2.0,
+      "hops": 100,
+      "detected": 36,
+      "pd": 0.36,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 3.0,
+      "hops": 100,
+      "detected": 84,
+      "pd": 0.84,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 4.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 5.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 6.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 7.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 8.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 9.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 10.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 11.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 12.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 13.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 14.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 15.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 16.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 17.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 18.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 19.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    },
+    {
+      "snr_db": 20.0,
+      "hops": 100,
+      "detected": 100,
+      "pd": 1.0,
+      "false_bursts": 0,
+      "false_bursts_per_s": 0.0
+    }
+  ],
+  "command": "python -m scripts.pd_vs_snr",
+  "git_commit": "263eb3922828997c08855daf4b739764d46157ff"
+}

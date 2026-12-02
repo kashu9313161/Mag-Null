@@ -1,0 +1,14 @@
+MAG_NULL
+Copyright 2026 Keshav
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party material used by, but not distributed with, this repository:
+- Tampere drone RF recordings (fetched on demand by scripts/fetch_recording.py,
+  never committed): Miika Vuorenmaa, Jaakko Marin, Mikko Heino, Matias Turunen,
+  Taneli Riihonen. "Radio-Frequency Control and Video Signal Recordings of
+  Drones". Zenodo, 2020. https://doi.org/10.5281/zenodo.4264467. CC BY 4.0.
+
+Third-party material distributed with this repository:
+- ui/public/india_boundary.geojson: derived from Natural Earth v5.1.2
+  (public domain), India point of view.
