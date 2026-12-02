@@ -1,0 +1,329 @@
+{
+  "bursts": {
+    "n": 538,
+    "rejected_share": 0.0335,
+    "assigned": {
+      "fhss_fast": 442,
+      "ofdm_video": 46,
+      "fhss_slow": 15,
+      "oven": 17
+    },
+    "confidence_mean": 0.8637,
+    "confidence_quartiles": [
+      0.8066,
+      0.9117,
+      0.9728
+    ]
+  },
+  "contacts": {
+    "n": 107,
+    "rejected_share": 0.0093,
+    "assigned": {
+      "fhss_fast": 79,
+      "ofdm_video": 19,
+      "oven": 7,
+      "fhss_slow": 1
+    }
+  },
+  "contacts_with_5_plus_bursts": {
+    "n": 22,
+    "rejected_share": 0.0,
+    "assigned": {
+      "fhss_fast": 20,
+      "oven": 1,
+      "ofdm_video": 1
+    }
+  },
+  "per_contact": [
+    {
+      "contact": "C-0001",
+      "bursts": 137,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0010",
+      "bursts": 34,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.1176
+    },
+    {
+      "contact": "C-0019",
+      "bursts": 22,
+      "confidence": 0.9535,
+      "assigned": "oven",
+      "burst_rejected_share": 0.2273
+    },
+    {
+      "contact": "C-0076",
+      "bursts": 18,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0014",
+      "bursts": 15,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0021",
+      "bursts": 15,
+      "confidence": 1.0,
+      "assigned": "ofdm_video",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0035",
+      "bursts": 15,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0022",
+      "bursts": 14,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0024",
+      "bursts": 13,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0769
+    },
+    {
+      "contact": "C-0075",
+      "bursts": 13,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0023",
+      "bursts": 12,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0033",
+      "bursts": 11,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0032",
+      "bursts": 10,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0029",
+      "bursts": 9,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0030",
+      "bursts": 9,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.1111
+    },
+    {
+      "contact": "C-0031",
+      "bursts": 9,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0034",
+      "bursts": 9,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0025",
+      "bursts": 8,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0040",
+      "bursts": 8,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0041",
+      "bursts": 8,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0042",
+      "bursts": 8,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0043",
+      "bursts": 8,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0028",
+      "bursts": 4,
+      "confidence": 1.0,
+      "assigned": "ofdm_video",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0078",
+      "bursts": 4,
+      "confidence": 1.0,
+      "assigned": "ofdm_video",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0008",
+      "bursts": 3,
+      "confidence": 0.9954,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0037",
+      "bursts": 3,
+      "confidence": 0.9121,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0044",
+      "bursts": 3,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0053",
+      "bursts": 3,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0070",
+      "bursts": 3,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0071",
+      "bursts": 3,
+      "confidence": 1.0,
+      "assigned": "ofdm_video",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0072",
+      "bursts": 3,
+      "confidence": 1.0,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0098",
+      "bursts": 3,
+      "confidence": 1.0,
+      "assigned": "ofdm_video",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0099",
+      "bursts": 3,
+      "confidence": 0.9999,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0007",
+      "bursts": 2,
+      "confidence": 0.9954,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0009",
+      "bursts": 2,
+      "confidence": 0.968,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0011",
+      "bursts": 2,
+      "confidence": 0.9103,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.5
+    },
+    {
+      "contact": "C-0013",
+      "bursts": 2,
+      "confidence": 0.9824,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0015",
+      "bursts": 2,
+      "confidence": 0.8907,
+      "assigned": "fhss_fast",
+      "burst_rejected_share": 0.5
+    },
+    {
+      "contact": "C-0026",
+      "bursts": 2,
+      "confidence": 0.9983,
+      "assigned": "ofdm_video",
+      "burst_rejected_share": 0.0
+    },
+    {
+      "contact": "C-0036",
+      "bursts": 2,
+      "confidence": 0.7088,
+      "assigned": "oven",
+      "burst_rejected_share": 0.0
+    }
+  ],
+  "seconds_of_signal": 1.0,
+  "label": "sim-trained model on real RF (open-set check)",
+  "tau": 0.5073,
+  "correct_behaviour": "reject as unknown: no simulated family is this real emitter",
+  "recording": "Control-link recording of a Parrot Mambo drone, 2.4 GHz band, made in an anechoic chamber at Tampere University (dataset file Parrot_mambo_control_2G.bin).",
+  "recording_citation": "Miika Vuorenmaa, Jaakko Marin, Mikko Heino, Matias Turunen, Taneli Riihonen. \"Radio-Frequency Control and Video Signal Recordings of Drones\". Zenodo, 2020. https://doi.org/10.5281/zenodo.4264467. Licensed under CC BY 4.0.",
+  "model_dataset_hash": "595ab52938285a1ef93751ef1fb23f4aa4a87e29945dca1a48fa49f9abd3c540",
+  "command": "python -m magnull.eval.openset_real",
+  "git_commit": "b0360a8df4016a03d62d66c54a0384161e35776f",
+  "seconds": 39.0
+}

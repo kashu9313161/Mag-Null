@@ -302,8 +302,59 @@ The main error is fast vs slow hoppers, whose parameter ranges overlap by design
 - **Clutter** (99 false detections, not trained): all assigned to a family,
   mean confidence 0.81. Rejecting them is the job of the open-set step, still to come.
 
-The frozen test set was scored once with the chosen model and is locked; its
-result and the log of every look at it are in the JSON (`test_evaluations`).
+### Final scoring and the honest limits (phase 8a)
+
+**Frozen test set** (20 sessions, scored for the final time with the model
+and threshold fixed on CV; every look is logged in `test_evaluations`):
+accuracy **0.869** [0.802, 0.941], macro-F1 **0.875** [0.802, 0.937]
+(95 % CI over sessions), ECE 0.082 → 0.029, Brier 0.207 → 0.187. Coarse task:
+GBT 0.965 vs rules 0.751. Contacts after 1 / 5 / 20 bursts: 0.68 / 0.81 / 0.80.
+
+**Open set, leave-one-class-out**
+([p8_openset.json](docs/results/p8_openset.json)). The threshold τ keeps 95 % of
+known validation bursts (deployable τ = 0.507):
+
+| Held-out family | Rejected as unknown | Known wrongly rejected | AUROC known vs unknown |
+|---|---:|---:|---:|
+| fhss_fast | 12.9 % | 4.2 % | 0.81 |
+| fhss_slow | 9.4 % | 5.4 % | 0.79 |
+| ofdm_video | 28.0 % | 5.4 % | 0.83 |
+| oven | 35.5 % | 5.0 % | 0.84 |
+
+**Weak.** Confidence separates known from unknown somewhat (AUROC 0.79–0.84),
+but at this τ most unseen emitters are still accepted as a known family.
+
+**Real RF: the Tampere drone recording**
+([p8_openset_real.json](docs/results/p8_openset_real.json)). The correct answer
+is "unknown", because no simulated family is this emitter. **The model gets it
+wrong:** only 3.4 % of 538 bursts and 1 of 107 contacts are rejected, and all 22
+contacts with ≥ 5 bursts are assigned a simulated family, mostly `fhss_fast`
+(20), typically at confidence ≈ 1.0. A sim-trained model is confidently wrong
+on real RF, and a max-probability threshold does not catch it.
+
+**False alarms on non-drone scenes** (10 h of stream, 2.5 h per scene;
+[p8_false_alarms.json](docs/results/p8_false_alarms.json)). A false alarm is a
+drone-family decision above τ:
+
+| Scene | Burst false alarms | Contact false alarms |
+|---|---|---|
+| noise only | 0 detections at all (≤ 1.2 / h, rule of three) | ≤ 1.2 / h |
+| microwave oven | 10 in 2.5 h (4.0 / h); 99.99 % classified oven | 0 (≤ 1.2 / h) |
+| pulsed fixed carrier | 37,526 / h | 2,254 / h |
+| oven + carrier | 33,955 / h | 1,864 / h |
+
+**Fails on a narrow pulsed carrier.** A fixed-frequency beacon was never in
+training, and it is mostly called `fhss_slow`. The noise-only and oven results
+are good.
+
+**What this means.** The classifier separates the four simulated families
+well, but it has no notion of "something else". Two fixes come next:
+1. train non-drone classes such as fixed and pulsed carriers;
+2. use a better unknown-score than the top probability (for example, distance
+   from the training data in feature space).
+
+Real-RF performance needs real labelled data (phase 8b, DroneDetect). Until
+then the console shows no classification on live RF.
 
 ## Tests
 

@@ -1087,313 +1087,6 @@
     }
   },
   "dataset_hash": "595ab52938285a1ef93751ef1fb23f4aa4a87e29945dca1a48fa49f9abd3c540",
-  "cnn": {
-    "model": "small CNN on 32x64 spectrogram patches (ml/cnn.py), temperature-scaled",
-    "why_it_underperforms": "The CNN sees one burst's 32x64 spectrogram patch only, so it has none of the inter-burst timing (hop interval, duty cycle, channel count) that separates the overlapping hopper families, and ~12k training patches is little data for learning from pixels; the GBT gets those timing features directly.",
-    "epochs_per_fold": [
-      6,
-      7,
-      6,
-      7,
-      8
-    ],
-    "temperature_per_fold": [
-      1.129,
-      0.912,
-      0.714,
-      0.962,
-      1.128
-    ],
-    "cv": {
-      "accuracy": 0.7348,
-      "macro_f1": 0.7451,
-      "per_class": {
-        "fhss_fast": {
-          "precision": 0.6374,
-          "recall": 0.6588,
-          "f1": 0.6479,
-          "support": 3760
-        },
-        "fhss_slow": {
-          "precision": 0.6379,
-          "recall": 0.652,
-          "f1": 0.6448,
-          "support": 2945
-        },
-        "ofdm_video": {
-          "precision": 0.7919,
-          "recall": 0.8915,
-          "f1": 0.8388,
-          "support": 2728
-        },
-        "oven": {
-          "precision": 0.9458,
-          "recall": 0.7703,
-          "f1": 0.8491,
-          "support": 2878
-        }
-      },
-      "confusion": {
-        "classes": [
-          "fhss_fast",
-          "fhss_slow",
-          "ofdm_video",
-          "oven"
-        ],
-        "matrix": [
-          [
-            2477,
-            820,
-            445,
-            18
-          ],
-          [
-            962,
-            1920,
-            29,
-            34
-          ],
-          [
-            194,
-            27,
-            2432,
-            75
-          ],
-          [
-            253,
-            243,
-            165,
-            2217
-          ]
-        ]
-      },
-      "n": 12311,
-      "calibration": {
-        "ece_before": 0.0199,
-        "ece_after": 0.0322,
-        "brier_before": 0.3777,
-        "brier_after": 0.3837
-      },
-      "bootstrap": {
-        "accuracy_95ci": [
-          0.6845,
-          0.7899
-        ],
-        "macro_f1_95ci": [
-          0.694,
-          0.7942
-        ],
-        "resampled_unit": "session",
-        "n_boot": 1000
-      },
-      "accuracy_vs_true_snr_db": [
-        {
-          "lo": 0.0,
-          "hi": 5.0,
-          "n": 1901,
-          "accuracy": 0.6412
-        },
-        {
-          "lo": 5.0,
-          "hi": 10.0,
-          "n": 2737,
-          "accuracy": 0.7749
-        },
-        {
-          "lo": 10.0,
-          "hi": 15.0,
-          "n": 2337,
-          "accuracy": 0.7754
-        },
-        {
-          "lo": 15.0,
-          "hi": 20.0,
-          "n": 2565,
-          "accuracy": 0.7766
-        },
-        {
-          "lo": 20.0,
-          "hi": 25.0,
-          "n": 2771,
-          "accuracy": 0.6864
-        }
-      ],
-      "accuracy_by_scene_type": {
-        "multi": {
-          "n": 7752,
-          "accuracy": 0.6562
-        },
-        "single": {
-          "n": 4559,
-          "accuracy": 0.8684
-        }
-      },
-      "clutter": {
-        "count": 99,
-        "predicted_as": {
-          "fhss_fast": 27,
-          "fhss_slow": 52,
-          "ofdm_video": 20,
-          "oven": 0
-        },
-        "mean_confidence": 0.7933,
-        "note": "families only were trained; open-set rejection is evaluated separately"
-      },
-      "contact_level": {
-        "after_1": {
-          "contacts": 613,
-          "accuracy": 0.5808,
-          "per_class": {
-            "fhss_fast": {
-              "contacts": 148,
-              "accuracy": 0.5203
-            },
-            "fhss_slow": {
-              "contacts": 126,
-              "accuracy": 0.5714
-            },
-            "ofdm_video": {
-              "contacts": 140,
-              "accuracy": 0.7786
-            },
-            "oven": {
-              "contacts": 199,
-              "accuracy": 0.4925
-            }
-          }
-        },
-        "after_5": {
-          "contacts": 257,
-          "accuracy": 0.7276,
-          "per_class": {
-            "fhss_fast": {
-              "contacts": 71,
-              "accuracy": 0.662
-            },
-            "fhss_slow": {
-              "contacts": 70,
-              "accuracy": 0.6286
-            },
-            "ofdm_video": {
-              "contacts": 52,
-              "accuracy": 0.9231
-            },
-            "oven": {
-              "contacts": 64,
-              "accuracy": 0.75
-            }
-          }
-        },
-        "after_20": {
-          "contacts": 177,
-          "accuracy": 0.7627,
-          "per_class": {
-            "fhss_fast": {
-              "contacts": 50,
-              "accuracy": 0.64
-            },
-            "fhss_slow": {
-              "contacts": 52,
-              "accuracy": 0.6346
-            },
-            "ofdm_video": {
-              "contacts": 34,
-              "accuracy": 1.0
-            },
-            "oven": {
-              "contacts": 41,
-              "accuracy": 0.878
-            }
-          }
-        },
-        "note": "contacts = live tracker output; only bursts present in the (per-session capped) table are used"
-      }
-    },
-    "folds": {
-      "accuracy": {
-        "mean": 0.7349,
-        "std": 0.0761,
-        "per_fold": [
-          0.7696,
-          0.6624,
-          0.6434,
-          0.801,
-          0.7979
-        ]
-      },
-      "macro_f1": {
-        "mean": 0.7431,
-        "std": 0.0706,
-        "per_fold": [
-          0.7639,
-          0.6613,
-          0.6757,
-          0.8082,
-          0.8065
-        ]
-      },
-      "ece": {
-        "mean": 0.0803,
-        "std": 0.0289,
-        "per_fold": [
-          0.0614,
-          0.0764,
-          0.1288,
-          0.0556,
-          0.0793
-        ]
-      },
-      "brier": {
-        "mean": 0.3836,
-        "std": 0.0715,
-        "per_fold": [
-          0.3591,
-          0.4377,
-          0.4783,
-          0.3107,
-          0.3323
-        ]
-      }
-    },
-    "vs_chosen_paired_folds": {
-      "accuracy": {
-        "mean_diff": -0.1239,
-        "se": 0.0292,
-        "within_noise": false
-      },
-      "macro_f1": {
-        "mean_diff": -0.1213,
-        "se": 0.031,
-        "within_noise": false
-      },
-      "ece": {
-        "mean_diff": 0.023,
-        "se": 0.0144,
-        "within_noise": true
-      },
-      "brier": {
-        "mean_diff": 0.1728,
-        "se": 0.0299,
-        "within_noise": false
-      }
-    }
-  },
-  "gbt_vs_cnn_cv": {
-    "gbt": {
-      "accuracy": 0.8589,
-      "macro_f1": 0.8647,
-      "ece": 0.0198,
-      "brier": 0.2107,
-      "contacts_after_20": 0.9209
-    },
-    "cnn": {
-      "accuracy": 0.7348,
-      "macro_f1": 0.7451,
-      "ece": 0.0322,
-      "brier": 0.3837,
-      "contacts_after_20": 0.7627
-    }
-  },
   "test": {
     "split": "frozen_test",
     "gbt": {
@@ -1735,7 +1428,6 @@
       "note": "contacts = live tracker output; only bursts present in the (per-session capped) table are used"
     }
   },
-  "test_previous_note": "frozen test NOT re-scored in this run; 'test' is the last logged scoring (see test_evaluations)",
   "test_evaluations": [
     {
       "timestamp": "2026-11-29T18:12:31+05:30",
@@ -1756,9 +1448,69 @@
         "ece": 0.0198,
         "brier": 0.2107
       }
+    },
+    {
+      "timestamp": "2026-12-01T18:06:42+00:00",
+      "git_commit": "b0360a8df4016a03d62d66c54a0384161e35776f",
+      "reason": "final P8 scoring: model and tau fixed on CV",
+      "dataset_hash": "595ab52938285a1ef93751ef1fb23f4aa4a87e29945dca1a48fa49f9abd3c540",
+      "chosen": {
+        "class_weight": "none",
+        "calibrator": "sigmoid",
+        "accuracy": 0.8589,
+        "macro_f1": 0.8647,
+        "ece": 0.0198,
+        "brier": 0.2107,
+        "folds": {
+          "accuracy": {
+            "mean": 0.8588,
+            "std": 0.0388,
+            "per_fold": [
+              0.862,
+              0.89,
+              0.7919,
+              0.8795,
+              0.8705
+            ]
+          },
+          "macro_f1": {
+            "mean": 0.8644,
+            "std": 0.03,
+            "per_fold": [
+              0.8654,
+              0.8942,
+              0.8146,
+              0.8787,
+              0.8693
+            ]
+          },
+          "ece": {
+            "mean": 0.0573,
+            "std": 0.0098,
+            "per_fold": [
+              0.0537,
+              0.0456,
+              0.0535,
+              0.0628,
+              0.071
+            ]
+          },
+          "brier": {
+            "mean": 0.2109,
+            "std": 0.054,
+            "per_fold": [
+              0.1979,
+              0.1543,
+              0.2996,
+              0.1901,
+              0.2125
+            ]
+          }
+        }
+      }
     }
   ],
-  "command": "python -m magnull.eval.train_classifier --table data\\ml\\sim_v1.npz",
-  "git_commit": "02dcfe785d0cb07d8a61679ffb020b9fbe173bc6",
-  "seconds": 277.3
+  "command": "python -m magnull.eval.train_classifier --table data\\ml\\sim_v1.npz --score-test --reason \"final P8 scoring: model and tau fixed on CV\"",
+  "git_commit": "b0360a8df4016a03d62d66c54a0384161e35776f",
+  "seconds": 63.2
 }

@@ -1,0 +1,298 @@
+{
+  "label": "sim-trained",
+  "model": "GBT (no class weights) + sigmoid calibration",
+  "tau_rule": "keeps 95% of known-class validation bursts (inner OOF, no held-out class)",
+  "leave_one_class_out": [
+    {
+      "heldout": "fhss_fast",
+      "trained_on": [
+        "fhss_slow",
+        "ofdm_video",
+        "oven"
+      ],
+      "folds": [
+        {
+          "fold": 1,
+          "tau": 0.6509,
+          "n_known": 1722,
+          "n_unknown": 623,
+          "unknown_rejected": 0.2151,
+          "known_false_rejection": 0.0552,
+          "accuracy_on_accepted_known": 0.9594,
+          "clutter_rejected": 0.0
+        },
+        {
+          "fold": 2,
+          "tau": 0.6438,
+          "n_known": 1700,
+          "n_unknown": 360,
+          "unknown_rejected": 0.0694,
+          "known_false_rejection": 0.0465,
+          "accuracy_on_accepted_known": 0.9531,
+          "clutter_rejected": 0.2
+        },
+        {
+          "fold": 3,
+          "tau": 0.6245,
+          "n_known": 1706,
+          "n_unknown": 586,
+          "unknown_rejected": 0.1843,
+          "known_false_rejection": 0.0399,
+          "accuracy_on_accepted_known": 0.975,
+          "clutter_rejected": 0.0
+        },
+        {
+          "fold": 4,
+          "tau": 0.6393,
+          "n_known": 1712,
+          "n_unknown": 478,
+          "unknown_rejected": 0.0439,
+          "known_false_rejection": 0.0187,
+          "accuracy_on_accepted_known": 0.9649,
+          "clutter_rejected": 0.0
+        },
+        {
+          "fold": 5,
+          "tau": 0.6231,
+          "n_known": 1711,
+          "n_unknown": 600,
+          "unknown_rejected": 0.13,
+          "known_false_rejection": 0.0508,
+          "accuracy_on_accepted_known": 0.9643,
+          "clutter_rejected": 0.2941
+        }
+      ],
+      "mean_unknown_rejected": 0.1285,
+      "mean_known_false_rejection": 0.0422,
+      "mean_accuracy_on_accepted_known": 0.9633,
+      "mean_clutter_rejected": 0.0988,
+      "auroc_known_vs_unknown": 0.8061,
+      "mean_confidence": {
+        "known": 0.9398,
+        "unknown": 0.8249
+      }
+    },
+    {
+      "heldout": "fhss_slow",
+      "trained_on": [
+        "fhss_fast",
+        "ofdm_video",
+        "oven"
+      ],
+      "folds": [
+        {
+          "fold": 1,
+          "tau": 0.6024,
+          "n_known": 1898,
+          "n_unknown": 478,
+          "unknown_rejected": 0.0732,
+          "known_false_rejection": 0.0543,
+          "accuracy_on_accepted_known": 0.9593,
+          "clutter_rejected": 0.1923
+        },
+        {
+          "fold": 2,
+          "tau": 0.6055,
+          "n_known": 1897,
+          "n_unknown": 314,
+          "unknown_rejected": 0.1369,
+          "known_false_rejection": 0.0543,
+          "accuracy_on_accepted_known": 0.9415,
+          "clutter_rejected": 0.3125
+        },
+        {
+          "fold": 3,
+          "tau": 0.5893,
+          "n_known": 1857,
+          "n_unknown": 116,
+          "unknown_rejected": 0.0086,
+          "known_false_rejection": 0.0415,
+          "accuracy_on_accepted_known": 0.9421,
+          "clutter_rejected": 0.0
+        },
+        {
+          "fold": 4,
+          "tau": 0.5822,
+          "n_known": 1830,
+          "n_unknown": 0,
+          "unknown_rejected": null,
+          "known_false_rejection": 0.0716,
+          "accuracy_on_accepted_known": 0.9706,
+          "clutter_rejected": null
+        },
+        {
+          "fold": 5,
+          "tau": 0.6316,
+          "n_known": 1884,
+          "n_unknown": 736,
+          "unknown_rejected": 0.1562,
+          "known_false_rejection": 0.0504,
+          "accuracy_on_accepted_known": 0.9307,
+          "clutter_rejected": null
+        }
+      ],
+      "mean_unknown_rejected": 0.0937,
+      "mean_known_false_rejection": 0.0544,
+      "mean_accuracy_on_accepted_known": 0.9488,
+      "mean_clutter_rejected": 0.1683,
+      "auroc_known_vs_unknown": 0.7887,
+      "mean_confidence": {
+        "known": 0.9158,
+        "unknown": 0.8128
+      }
+    },
+    {
+      "heldout": "ofdm_video",
+      "trained_on": [
+        "fhss_fast",
+        "fhss_slow",
+        "oven"
+      ],
+      "folds": [
+        {
+          "fold": 1,
+          "tau": 0.5151,
+          "n_known": 1908,
+          "n_unknown": 120,
+          "unknown_rejected": 0.2167,
+          "known_false_rejection": 0.0718,
+          "accuracy_on_accepted_known": 0.7527,
+          "clutter_rejected": 0.0
+        },
+        {
+          "fold": 2,
+          "tau": 0.4827,
+          "n_known": 1910,
+          "n_unknown": 181,
+          "unknown_rejected": 0.3757,
+          "known_false_rejection": 0.0529,
+          "accuracy_on_accepted_known": 0.7667,
+          "clutter_rejected": 0.0
+        },
+        {
+          "fold": 3,
+          "tau": 0.4738,
+          "n_known": 1917,
+          "n_unknown": 368,
+          "unknown_rejected": 0.2174,
+          "known_false_rejection": 0.0454,
+          "accuracy_on_accepted_known": 0.9022,
+          "clutter_rejected": 0.1026
+        },
+        {
+          "fold": 4,
+          "tau": 0.4981,
+          "n_known": 1930,
+          "n_unknown": 330,
+          "unknown_rejected": 0.3212,
+          "known_false_rejection": 0.0648,
+          "accuracy_on_accepted_known": 0.7745,
+          "clutter_rejected": 0.0
+        },
+        {
+          "fold": 5,
+          "tau": 0.4824,
+          "n_known": 1918,
+          "n_unknown": 289,
+          "unknown_rejected": 0.2664,
+          "known_false_rejection": 0.0328,
+          "accuracy_on_accepted_known": 0.883,
+          "clutter_rejected": 0.0
+        }
+      ],
+      "mean_unknown_rejected": 0.2795,
+      "mean_known_false_rejection": 0.0535,
+      "mean_accuracy_on_accepted_known": 0.8158,
+      "mean_clutter_rejected": 0.0205,
+      "auroc_known_vs_unknown": 0.8316,
+      "mean_confidence": {
+        "known": 0.8188,
+        "unknown": 0.5976
+      }
+    },
+    {
+      "heldout": "oven",
+      "trained_on": [
+        "fhss_fast",
+        "fhss_slow",
+        "ofdm_video"
+      ],
+      "folds": [
+        {
+          "fold": 1,
+          "tau": 0.5659,
+          "n_known": 1854,
+          "n_unknown": 399,
+          "unknown_rejected": 0.3559,
+          "known_false_rejection": 0.062,
+          "accuracy_on_accepted_known": 0.7251,
+          "clutter_rejected": null
+        },
+        {
+          "fold": 2,
+          "tau": 0.5213,
+          "n_known": 1911,
+          "n_unknown": 637,
+          "unknown_rejected": 0.3799,
+          "known_false_rejection": 0.0476,
+          "accuracy_on_accepted_known": 0.9654,
+          "clutter_rejected": 0.2
+        },
+        {
+          "fold": 3,
+          "tau": 0.5293,
+          "n_known": 1941,
+          "n_unknown": 423,
+          "unknown_rejected": 0.2506,
+          "known_false_rejection": 0.0325,
+          "accuracy_on_accepted_known": 0.9633,
+          "clutter_rejected": 0.04
+        },
+        {
+          "fold": 4,
+          "tau": 0.5526,
+          "n_known": 1851,
+          "n_unknown": 299,
+          "unknown_rejected": 0.2575,
+          "known_false_rejection": 0.0454,
+          "accuracy_on_accepted_known": 0.8591,
+          "clutter_rejected": 0.0
+        },
+        {
+          "fold": 5,
+          "tau": 0.5634,
+          "n_known": 1876,
+          "n_unknown": 175,
+          "unknown_rejected": 0.5314,
+          "known_false_rejection": 0.0602,
+          "accuracy_on_accepted_known": 0.8321,
+          "clutter_rejected": 0.0
+        }
+      ],
+      "mean_unknown_rejected": 0.3551,
+      "mean_known_false_rejection": 0.0495,
+      "mean_accuracy_on_accepted_known": 0.869,
+      "mean_clutter_rejected": 0.06,
+      "auroc_known_vs_unknown": 0.8381,
+      "mean_confidence": {
+        "known": 0.8472,
+        "unknown": 0.63
+      }
+    }
+  ],
+  "deployable": {
+    "tau": 0.5073,
+    "classes": [
+      "fhss_fast",
+      "fhss_slow",
+      "ofdm_video",
+      "oven"
+    ],
+    "saved_to": "data\\ml\\chosen_model.pkl"
+  },
+  "test_set": "not used (locked)",
+  "dataset_hash": "595ab52938285a1ef93751ef1fb23f4aa4a87e29945dca1a48fa49f9abd3c540",
+  "command": "python -m magnull.eval.openset",
+  "git_commit": "b0360a8df4016a03d62d66c54a0384161e35776f",
+  "seconds": 43.4
+}

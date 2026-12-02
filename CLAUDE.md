@@ -72,7 +72,8 @@ Plan from P5 onward: `docs/PLAN.md` (supersedes the old P5-P10 list).
 - [x] P5.6 Spurious contacts on the recording: H1 DC artefact (supported, DC exclusion), H2 wideband fragmentation (partly, fragment merge), H3 split (not supported), H4 BLE comparison (consistent with, no claim); real-receiver detector profile; results in `docs/results/p5_5_tampere_mambo.md`
 - [x] P6 Operator console: contacts rail, inspector, per-contact RF views (one burst table), alerts strip, per-contact waterfall marks, evaluation overlay (simulator only), single-sensor ring for real RF — `ui/src/components/`, `ui/src/contactViews.ts`
 - [x] P7 Workflow, history, evidence: band term in association gate, transparent risk score, swarm + RF-silence (heuristic) alerts, fingerprint allowlist, NEW->CLOSED workflow with CISA tiers and action log, SQLite (`data/magnull.db`), SigMF evidence with SHA-256, history slider + CSV/JSON export — `magnull/ops/`
-- [ ] P8 ML classification: public datasets, baseline + CNN, ONNX, grouped evaluation, calibration, unknown/OOD
+- [x] P8a ML classification, sim-trained: labelled sim dataset (grouped, frozen test), GBT + sigmoid (CNN and rules compared), calibration, bootstrap CIs, contact level, open set (weak: LOCO rejection 9-36 %), real-RF check (fails: Tampere accepted as sim families), false alarms (fail on pulsed carrier) — `magnull/ml/`, `magnull/eval/`, `docs/results/p8_*.json`
+- [ ] P8b real data (DroneDetect, grouped by recording) + non-drone classes + better unknown score; ONNX
 - [ ] P9 Multi-sensor geolocation (simulated network): TDoA/AoA, EKF, uncertainty ellipses, zones
 - [ ] P10 Terrain-aware coverage: SRTM, viewshed, Fresnel, ITU diffraction
 - [ ] P11 Ship: README with real metrics, architecture diagram, requirements, model card, demo video
